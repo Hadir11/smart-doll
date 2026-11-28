@@ -8,17 +8,18 @@ import numpy as np
 
 import audio
 import db
+import re
 import llm
 
 RMS_THRESHOLD = 500          # speech loudness threshold; calibrate on the real hardware
-SILENCE_CHUNKS = 25          # 25 chunks x 32 ms = 0.8 s of silence ends a sentence
+SILENCE_CHUNKS = 20         
 MIN_UTTERANCE_BYTES = 8000  # ignore sounds shorter than 0.5/2 s
 MAX_UTTERANCE_BYTES = 32000 * 10
 PRE_ROLL = 5                 # keep the last chunks so the start of a word isn't cut
 QUESTIONS_PER_SESSION = 5
 
 GREETINGS = ("bonjour", "salut", "coucou", "hello", "allô", "allo")
-STOPWORDS = ("stop", "arrête", "arrete", "au revoir", "j'arrête")
+STOPWORDS = ("stop", "arrête", "arrete", "au revoir", "bye", "à bientôt", "à plus", "ciao", "à la prochaine", "à la prochaine fois", "à plus tard", "à tout à l'heure", "ok bye", "ok à plus", "ok à la prochaine", "ok à plus tard", "ok à tout à l'heure", "ok ciao", "ok au revoir", "ok stop", "ok arrête", "ok arrete", "ok à bientôt", "ok à la prochaine fois", "ok à plus tard", "ok à tout à l'heure", "ok ciao", "ok au revoir", "ok stop", "ok arrête", "ok arrete")
 FILLERS = ["Hmm, voyons.", "Alors...", "D'accord !", "Je réfléchis."]
 filler_audio = []
 
@@ -146,22 +147,39 @@ async def send_audio(client, doll_id, pcm, tail=0.6):
 
 
 async def respond(client, d, child_text):
-    filler = None
-    if filler_audio:
-        filler = asyncio.create_task(send_audio(client, d.id, random.choice(filler_audio), tail=0))
     t0 = time.time()
+    state = {"started": False}
+
+    async def delayed_filler():
+        await asyncio.sleep(FILLER_DELAY)
+        if filler_audio:
+            state["started"] = True
+            await send_audio(client, d.id, random.choice(filler_audio), tail=0)
+
+    filler = asyncio.create_task(delayed_filler())
     reply, ok = await run_turn(d, child_text)
     t1 = time.time()
-    pcm = await audio.tts_pcm(reply)
-    print(f"[{d.id}] doll: {reply!r} (LLM {t1 - t0:.1f}s, TTS {time.time() - t1:.1f}s)")
-    if filler:
-        await filler
+
+    sentences = [s for s in re.split(r"(?<=[.!?])\s+", reply) if s.strip()] or [reply]
+    tts_tasks = [asyncio.create_task(audio.tts_pcm(s)) for s in sentences]
+    print(f"[{d.id}] doll: {reply!r} (LLM {t1 - t0:.1f}s)")
+
+    if state["started"]:
+        await filler                   # the filler already started: let it finish
+    else:
+        filler.cancel()                # the reply was fast: no filler at all
+
     if ok is not None:
         color = "green" if ok else "red"
         await client.publish(f"doll/{d.id}/cmd", f'{{"type":"led","color":"{color}"}}', qos=1)
-    await send_audio(client, d.id, pcm)
 
-
+    for i, task in enumerate(tts_tasks):
+        pcm = await task
+        if i == 0:
+            print(f"[{d.id}] first sentence ready {time.time() - t0:.1f}s after the answer")
+        await send_audio(client, d.id, pcm, tail=0.6 if i == len(tts_tasks) - 1 else 0)
+        
+        
 async def process(client, d, pcm):
     try:
         t0 = time.time()

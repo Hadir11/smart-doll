@@ -36,7 +36,7 @@ async def player():
     global playing
     while True:
         await asyncio.sleep(0.2)
-        if rx and time.time() - last_rx > 1.0:
+        if rx and time.time() - last_rx > 0.4:
             pcm = bytes(rx)
             rx.clear()
             playing = True
