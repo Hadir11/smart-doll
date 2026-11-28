@@ -1,7 +1,7 @@
 import os
 import asyncio
 from contextlib import asynccontextmanager
-
+from pydantic import BaseModel
 import aiomqtt
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException
@@ -58,6 +58,7 @@ async def mqtt_loop():
 async def lifespan(app: FastAPI):
     await asyncio.to_thread(db.init_db)
     asyncio.create_task(voice.init())
+    asyncio.create_task(voice.watchdog())
     task = asyncio.create_task(mqtt_loop())
     yield
     task.cancel()
@@ -87,12 +88,28 @@ async def set_led(doll_id: str, color: str, pid: int = Depends(current_parent)):
     return {"sent": True}
 
 
+class StartIn(BaseModel):
+    child_id: int
+    topic_id: int
+
+
 @app.post("/doll/{doll_id}/start")
-async def start_lesson(doll_id: str, topic_id: int | None = None, pid: int = Depends(current_parent)):
+async def start_lesson(doll_id: str, body: StartIn, pid: int = Depends(current_parent)):
     if mqtt_client is None:
         raise HTTPException(503, "MQTT not connected")
+    if not db.fetch_one("SELECT id FROM children WHERE id=%s AND parent_id=%s AND doll_id=%s",
+                        (body.child_id, pid, doll_id)):
+        raise HTTPException(404, "Child not found for this doll")
+    if not db.fetch_one("SELECT id FROM topics WHERE id=%s AND parent_id=%s AND active",
+                        (body.topic_id, pid)):
+        raise HTTPException(404, "Topic not found or inactive")
+    if not await voice.start_now(mqtt_client, doll_id, body.child_id, body.topic_id):
+        raise HTTPException(409, "La poupée est occupée ou une leçon est déjà en cours.")
+    return {"started": True}
+
+
+@app.post("/doll/{doll_id}/stop")
+async def stop_lesson(doll_id: str, pid: int = Depends(current_parent)):
     if not db.fetch_one("SELECT id FROM children WHERE doll_id=%s AND parent_id=%s", (doll_id, pid)):
-        raise HTTPException(404, "No child of yours is linked to this doll")
-    if topic_id and not db.fetch_one("SELECT id FROM topics WHERE id=%s AND parent_id=%s", (topic_id, pid)):
-        raise HTTPException(404, "Topic not found")
-    return {"started": await voice.start_now(mqtt_client, doll_id, topic_id)}
+        raise HTTPException(404, "Doll not found")
+    return {"stopped": await voice.stop_now(doll_id)}

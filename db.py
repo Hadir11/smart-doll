@@ -78,15 +78,8 @@ def execute(sql, params=()):
         conn.execute(sql, params)
         
 
-
-def get_child_by_doll(doll_id):
-    return fetch_one("SELECT * FROM children WHERE doll_id=%s ORDER BY id LIMIT 1", (doll_id,))
-
 def get_topic(topic_id):
     return fetch_one("SELECT * FROM topics WHERE id=%s", (topic_id,))
-
-def first_active_topic(parent_id):
-    return fetch_one("SELECT * FROM topics WHERE parent_id=%s AND active ORDER BY id LIMIT 1", (parent_id,))
 
 def get_level(child_id, topic_id):
     row = fetch_one("SELECT level FROM progress WHERE child_id=%s AND topic_id=%s", (child_id, topic_id))
@@ -111,3 +104,5 @@ def add_attempt(session_id, topic_id, question, answer, is_correct, difficulty):
     execute("""INSERT INTO attempts (session_id, topic_id, question, child_answer, is_correct, difficulty)
                VALUES (%s,%s,%s,%s,%s,%s)""",
             (session_id, topic_id, question, answer, is_correct, difficulty))
+def get_child(child_id):
+    return fetch_one("SELECT * FROM children WHERE id=%s", (child_id,))

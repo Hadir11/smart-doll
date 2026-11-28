@@ -17,6 +17,7 @@ MIN_UTTERANCE_BYTES = 8000  # ignore sounds shorter than 0.5/2 s
 MAX_UTTERANCE_BYTES = 32000 * 10
 PRE_ROLL = 5                 # keep the last chunks so the start of a word isn't cut
 QUESTIONS_PER_SESSION = 5
+IDLE_TIMEOUT = 120      # seconds of silence before the lesson ends by itself
 
 GREETINGS = ("bonjour", "salut", "coucou", "hello", "allô", "allo")
 STOPWORDS = ("stop", "arrête", "arrete", "au revoir", "bye", "à bientôt", "à plus", "ciao", "à la prochaine", "à la prochaine fois", "à plus tard", "à tout à l'heure", "ok bye", "ok à plus", "ok à la prochaine", "ok à plus tard", "ok à tout à l'heure", "ok ciao", "ok au revoir", "ok stop", "ok arrête", "ok arrete", "ok à bientôt", "ok à la prochaine fois", "ok à plus tard", "ok à tout à l'heure", "ok ciao", "ok au revoir", "ok stop", "ok arrête", "ok arrete")
@@ -35,6 +36,7 @@ class Doll:
         self.pre = deque(maxlen=PRE_ROLL)
         self.speaking = False
         self.silence = 0
+        self.last_activity = time.time()
 
     def feed(self, chunk):
         chunk = chunk[: len(chunk) // 2 * 2]
@@ -63,18 +65,15 @@ class Doll:
 
 
 # ---------- database helpers (run in threads) ----------
-def start_session(doll_id, topic_id=None):
-    child = db.get_child_by_doll(doll_id)
-    if not child:
-        return None
-    topic = db.get_topic(topic_id) if topic_id else None
-    if topic is None:
-        topic = db.first_active_topic(child["parent_id"])
-    if topic is None:
+def start_session(child_id, topic_id):
+    child = db.get_child(child_id)
+    topic = db.get_topic(topic_id)
+    if not child or not topic:
         return None
     return {"id": db.create_session(child["id"], topic["id"]), "child": child, "topic": topic,
-            "level": db.get_level(child["id"], topic["id"]), "age": child["age"] or 6,
-            "history": [], "last_question": None, "n": 0, "ok": 0, "ko": 0}
+            "name": child["name"], "level": db.get_level(child["id"], topic["id"]),
+            "age": child["age"] or 6, "history": [], "last_question": None,
+            "n": 0, "ok": 0, "ko": 0}
 
 
 def save_turn(s, child_text, doll_text, attempt, final, level):
@@ -106,7 +105,7 @@ async def run_turn(d, child_text):
         bg(save_turn, s, child_text, reply, None, True, s["level"])
         return reply, None
 
-    turn = await asyncio.to_thread(llm.teach_turn, s["topic"], s["level"], s["age"],
+    turn = await asyncio.to_thread(llm.teach_turn, s["topic"], s["level"], s["age"], s["name"],
                                    s["history"], s["last_question"], child_text)
     ok = turn.get("is_correct")
     attempt = None
@@ -178,23 +177,33 @@ async def respond(client, d, child_text):
         if i == 0:
             print(f"[{d.id}] first sentence ready {time.time() - t0:.1f}s after the answer")
         await send_audio(client, d.id, pcm, tail=0.6 if i == len(tts_tasks) - 1 else 0)
+    d.last_activity = time.time()
+    
+async def watchdog():
+    while True:
+        await asyncio.sleep(15)
+        for d in list(dolls.values()):
+            if d.session and d.mode == "LISTENING" and time.time() - d.last_activity > IDLE_TIMEOUT:
+                print(f"[{d.id}] idle for {IDLE_TIMEOUT}s: ending the lesson")
+                await stop_now(d.id)
         
         
 async def process(client, d, pcm):
     try:
         t0 = time.time()
-        text = await asyncio.to_thread(audio.transcribe, pcm)
+        s = d.session
+        hint = (f"Leçon pour enfants : {s['topic']['title']}. {(s['topic']['content'] or '')[:150]}"
+                if s else None)
+        text = await asyncio.to_thread(audio.transcribe, pcm, hint)
+        
         print(f"[{d.id}] child: {text!r} (STT {time.time() - t0:.1f}s)")
         if len(text.strip()) < 1:
             return
         if d.session is None:
-            if not any(g in text.lower() for g in GREETINGS):
-                return
-            d.session = await asyncio.to_thread(start_session, d.id)
-            if d.session is None:
+            if any(g in text.lower() for g in GREETINGS):
                 await send_audio(client, d.id, await audio.tts_pcm(
-                    "Bonjour ! Demande à tes parents de choisir une leçon."))
-                return
+                    "Bonjour ! Demande à tes parents de lancer une leçon."))
+            return
         await respond(client, d, text)
     except Exception:
         traceback.print_exc()
@@ -213,8 +222,8 @@ async def on_audio(client, doll_id, payload):
         asyncio.create_task(process(client, d, pcm))
 
 
-async def start_now(client, doll_id, topic_id=None):
-    """Called by the parents' app: the doll starts a lesson by itself."""
+async def start_now(client, doll_id, child_id, topic_id):
+    """Called by the parents' app: start a lesson for this child."""
     d = dolls.setdefault(doll_id, Doll(doll_id))
     if d.mode != "LISTENING" or d.session:
         return False
@@ -222,7 +231,7 @@ async def start_now(client, doll_id, topic_id=None):
 
     async def go():
         try:
-            d.session = await asyncio.to_thread(start_session, doll_id, topic_id)
+            d.session = await asyncio.to_thread(start_session, child_id, topic_id)
             if d.session:
                 await respond(client, d, "")
         except Exception:
@@ -230,6 +239,17 @@ async def start_now(client, doll_id, topic_id=None):
         finally:
             d.mode = "LISTENING"
     asyncio.create_task(go())
+    return True
+
+
+async def stop_now(doll_id):
+    d = dolls.get(doll_id)
+    if not d or not d.session:
+        return False
+    s = d.session
+    d.session = None
+    await asyncio.to_thread(db.save_level, s["child"]["id"], s["topic"]["id"], s["level"])
+    await asyncio.to_thread(db.end_session, s["id"])
     return True
 
 

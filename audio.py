@@ -13,7 +13,7 @@ from openai import OpenAI
 load_dotenv()
 
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
-VOICE = "fr-FR-EloiseNeural"          # alternative: fr-FR-DeniseNeural
+VOICE = "fr-FR-EloiseNeural"          
 
 STT_BACKEND = os.environ.get("STT_BACKEND", "groq")
 STT_MODEL = os.environ.get("STT_MODEL", "whisper-large-v3-turbo")
@@ -34,14 +34,14 @@ def _wav_bytes(pcm: bytes) -> bytes:
     return buf.getvalue()
 
 
-def transcribe_cloud(pcm: bytes) -> str:
+def transcribe_cloud(pcm: bytes, hint: str | None = None) -> str:
     global _stt_client
     if _stt_client is None:
         _stt_client = OpenAI(api_key=os.environ["LLM_API_KEY"],
                              base_url=os.environ["LLM_BASE_URL"])
     r = _stt_client.audio.transcriptions.create(
         file=("speech.wav", _wav_bytes(pcm)), model=STT_MODEL,
-        language="fr", prompt=HINT)
+        language="fr", prompt=hint or HINT)
     return r.text.strip()
 
 
@@ -52,20 +52,20 @@ def get_model():
     return _local_model
 
 
-def transcribe_local(pcm: bytes) -> str:
+def transcribe_local(pcm: bytes, hint: str | None = None) -> str:
     x = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768.0
     segs, _ = get_model().transcribe(x, language="fr", beam_size=1,
-                                     vad_filter=False, initial_prompt=HINT)
+                                     vad_filter=False, initial_prompt=hint or HINT)
     return " ".join(s.text.strip() for s in segs).strip()
 
 
-def transcribe(pcm: bytes) -> str:
+def transcribe(pcm: bytes, hint: str | None = None) -> str:
     if STT_BACKEND == "groq":
         try:
-            return transcribe_cloud(pcm)
+            return transcribe_cloud(pcm, hint)
         except Exception as e:
             print(f"Cloud STT failed ({e}), falling back to local")
-    return transcribe_local(pcm)
+    return transcribe_local(pcm, hint)
 
 
 # ---------- text to speech ----------
