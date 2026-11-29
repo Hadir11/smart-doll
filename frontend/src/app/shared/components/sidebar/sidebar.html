@@ -1,0 +1,44 @@
+<!-- Fond sombre derrière le tiroir (mobile seulement) -->
+@if (open()) {
+  <div class="fixed inset-0 z-30 bg-navy/50 md:hidden" (click)="closed.emit()" aria-hidden="true"></div>
+}
+
+<aside
+  class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-hidden bg-navy p-5 text-white shadow-pop transition-transform
+         duration-200 motion-reduce:transition-none md:translate-x-0"
+  [class.-translate-x-full]="!open()"
+  aria-label="Navigation principale">
+
+  <!-- Décor : grand disque doux en haut à droite, comme sur la page d'accueil -->
+  <span class="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-primary/40" aria-hidden="true"></span>
+
+  <div class="relative mb-8 flex items-center gap-3">
+    <span class="flex h-12 w-12 items-center justify-center rounded-full bg-primary-soft">
+      <app-bear-logo [size]="38" />
+    </span>
+    <div>
+      <p class="text-lg font-extrabold leading-tight">Smart Doll</p>
+      <p class="text-[11px] text-white/80">Learn • Grow • Smile</p>
+    </div>
+    <button type="button" class="ml-auto flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10 md:hidden"
+            aria-label="Fermer le menu" (click)="closed.emit()">
+      <app-icon name="close" />
+    </button>
+  </div>
+
+  <nav class="relative space-y-1.5" aria-label="Pages">
+    @for (l of links; track l.path) {
+      <a [routerLink]="l.path" routerLinkActive="!bg-white !text-navy font-bold shadow-card"
+         (click)="closed.emit()"
+         class="flex min-h-11 items-center gap-3 rounded-full px-4 text-sm font-semibold text-white/90 transition-colors hover:bg-white/10">
+        <app-icon [name]="l.icon" />{{ l.label }}
+      </a>
+    }
+  </nav>
+
+  <button type="button" (click)="logout()"
+          class="relative mt-auto flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-white/50 text-sm
+                 font-bold transition-colors hover:bg-white/10">
+    <app-icon name="logout" /> Déconnexion
+  </button>
+</aside>

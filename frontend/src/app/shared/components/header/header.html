@@ -1,0 +1,10 @@
+<header class="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-white/90 px-4 py-3 backdrop-blur md:px-6">
+  <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full text-navy hover:bg-primary-soft md:hidden"
+          aria-label="Ouvrir le menu" (click)="menuToggle.emit()">
+    <app-icon name="menu" [size]="24" />
+  </button>
+
+  <h1 class="min-w-0 flex-1 truncate text-xl font-extrabold text-navy md:text-2xl">{{ title() }}</h1>
+
+  <app-child-selector />
+</header>

@@ -1,0 +1,96 @@
+<div class="mx-auto max-w-5xl space-y-5">
+
+  @if (selected.loading() && !selected.loaded()) {
+    <app-skeleton [count]="3" [height]="110" />
+  } @else if (selected.error()) {
+    <p class="alert-error" role="alert">
+      {{ selected.error() }}
+      <button type="button" (click)="selected.load()" class="ml-1 min-h-11 font-bold underline">Réessayer</button>
+    </p>
+  } @else if (selected.loaded() && selected.children().length === 0) {
+    <app-empty-state title="Bienvenue ! Commencez par ajouter un enfant"
+      message="Dès qu’un enfant est enregistré, vous pourrez créer des leçons et les lancer avec la poupée."
+      actionLabel="Ajouter un enfant" actionLink="/app/enfants" />
+  } @else {
+    <app-welcome-card [status]="live.status()" [childName]="selected.selectedChild()?.name ?? ''" />
+
+    <app-doll-status-card [status]="live.status()" [error]="live.statusError()" (retry)="live.refresh()" />
+
+    <app-lesson-launcher
+      [children]="selected.children()" [topics]="topics()" [status]="live.status()"
+      [defaultChildId]="selected.selectedChild()?.id ?? null"
+      [starting]="submitting() || live.starting()" [stopping]="stopping()"
+      [topicsError]="topicsError()" (retry)="loadTopics()"
+      [error]="startError()" [errorStatus]="startErrorStatus()"
+      (started)="start($event)" (stopped)="confirmStop.set(true)" />
+
+    @if (live.status()?.session; as session) {
+      <section aria-label="Leçon en direct" class="space-y-3">
+        <app-lesson-banner [session]="session" [attempts]="live.live()?.attempts ?? []" />
+        @if (live.live(); as detail) {
+          <app-conversation-panel [detail]="detail" [thinking]="!!live.status()?.busy" />
+        } @else {
+          <app-skeleton [count]="1" [height]="160" />
+        }
+      </section>
+    } @else if (live.starting()) {
+      <p class="card page-intro" role="status">La poupée prépare la leçon…</p>
+    }
+
+    @if (live.result(); as result) {
+      <app-lesson-result [detail]="result" (closed)="live.clearResult()" />
+    }
+
+    @if (selected.selectedChild(); as child) {
+      <section class="space-y-4" aria-label="Statistiques">
+        <h2 class="card-title">Statistiques de {{ child.name }}</h2>
+
+        @if (statsLoading() && sessions().length === 0 && !sessionsError()) {
+          <app-skeleton [count]="2" [height]="96" />
+        } @else if (sessionsError()) {
+          <p class="alert-error" role="alert">
+            {{ sessionsError() }}
+            <button type="button" (click)="reloadStats()" class="ml-1 min-h-11 font-bold underline">Réessayer</button>
+          </p>
+        } @else if (sessions().length === 0) {
+          <app-empty-state title="Aucune leçon pour le moment"
+            message="Lancez une première leçon avec la poupée : les statistiques de {{ child.name }} apparaîtront ici."
+            actionLabel="Créer une leçon" actionLink="/app/lecons" />
+        } @else {
+          <div class="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
+            <app-stat-card icon="clock" label="Sessions" [value]="stats().sessions" [spark]="sparkSessions()"
+              sparkLabel="Sessions par semaine" tint="bg-primary-soft text-primary" />
+            <app-stat-card icon="book" label="Questions posées" [value]="stats().questions" [spark]="sparkQuestions()"
+              sparkLabel="Questions par semaine" tint="bg-amber/20 text-primary-dark" />
+            <app-stat-card icon="check" label="Bonnes réponses" [value]="stats().correct" [spark]="sparkCorrect()"
+              sparkLabel="Bonnes réponses par semaine" tint="bg-success/15 text-success-ink" />
+            <app-stat-card icon="trophy" label="Taux de réussite" [value]="stats().rate" suffix=" %" [spark]="sparkRate()"
+              sparkLabel="Taux de réussite par semaine" tint="bg-accent/20 text-primary-dark" />
+          </div>
+
+          @if (progressError()) {
+            <p class="alert-warn" role="alert">
+              {{ progressError() }}
+              <button type="button" (click)="reloadStats()" class="ml-1 min-h-11 font-bold underline">Réessayer</button>
+            </p>
+          } @else if (stats().practiced !== null) {
+            <p class="page-intro">
+              Leçons pratiquées : {{ stats().practiced }} sur {{ stats().totalTopics }}.
+              <a routerLink="/app/progression" class="font-bold text-primary underline-offset-2 hover:underline">Voir la progression</a>
+            </p>
+          }
+
+          <div class="grid gap-4 lg:grid-cols-2">
+            <app-weekly-chart [sessions]="sessions()" />
+            <app-recent-sessions [sessions]="sessions()" />
+          </div>
+        }
+      </section>
+    }
+  }
+</div>
+
+@if (confirmStop()) {
+  <app-confirm-dialog title="Arrêter la leçon ?" message="La poupée arrêtera la leçon en cours. Les réponses déjà données sont conservées."
+    confirmLabel="Arrêter" [danger]="true" (confirmed)="stop()" (cancelled)="confirmStop.set(false)" />
+}
