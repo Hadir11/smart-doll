@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Design tokens Smart Doll : une seule source pour couleurs, rayons, ombres.
+   Tailwind en tire les classes (bg-primary, text-navy, rounded-card, shadow-card…).
+   ========================================================================== */
+@theme static {
+  --font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+
+  /* Marque */
+  --color-primary: #B84E14;
+  --color-primary-dark: #8F3A0D;
+  --color-primary-soft: #FDEBDD;
+  --color-accent: #E8833A;
+  --color-amber: #E5A50A;
+
+  /* Textes et fonds */
+  --color-navy: #4A2511;      /* titres */
+  --color-ink: #3B2A22;       /* texte courant */
+  --color-muted: #6B564B;     /* texte secondaire */
+  --color-line: #EBD3C0;      /* bordures */
+  --color-surface: #FFF6EE;   /* fond des pages */
+
+  /* États : la teinte vive sert aux fonds et aux icônes, la variante « -ink » aux textes (contraste AA) */
+  --color-success: #3DBE8B;
+  --color-success-ink: #1B7350;
+  --color-warning: #F4A340;
+  --color-danger: #D6455D;
+  --color-danger-ink: #A8283F;
+
+  /* Mascotte */
+  --color-bear: #D63A3A;
+  --color-bear-dark: #C42D2D;
+  --color-bear-ear: #F4A9A0;
+  --color-bear-belly: #F7B8AE;
+  --color-bear-snout: #F7C9BE;
+  --color-bear-blush: #F28B82;
+  --color-bear-ink: #2B1208;
+
+  /* Formes et ombres */
+  --radius-card: 1.75rem; /* 28 px, comme les cartes de l’accueil */
+  --shadow-card: 0 2px 10px rgb(74 37 17 / 0.07);
+  --shadow-pop: 0 10px 30px rgb(74 37 17 / 0.18);
+}
+
+@layer base {
+  body { background-color: var(--color-surface); color: var(--color-ink); font-family: var(--font-sans); }
+  /* Focus clavier bien visible partout */
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+}
+
+@layer components {
+  /* ----- Formulaires (login, inscription, enfants, leçons) ----- */
+  .field-label { @apply mb-1.5 block text-[13px] font-bold text-navy; }
+  .field-input {
+    @apply h-[46px] w-full rounded-xl border-[1.5px] border-line bg-white px-3.5 text-sm text-ink
+           outline-none focus:border-primary focus:ring-2 focus:ring-primary/30;
+  }
+  .field-error { @apply mt-1 text-xs font-semibold text-danger-ink; }
+  .btn-primary {
+    @apply h-12 w-full rounded-full bg-primary text-[15px] font-bold text-white
+           hover:bg-primary-dark disabled:opacity-60;
+  }
+
+  /* ----- Boutons arrondis de l'application (cible tactile de 44 px minimum) ----- */
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold
+           transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-fill { @apply bg-primary text-white shadow-card hover:bg-primary-dark; }
+  .btn-line { @apply border-2 border-primary bg-white text-primary hover:bg-primary-soft; }
+  .btn-warn { @apply border-2 border-danger bg-white text-danger-ink hover:bg-danger/10; }
+
+  /* ----- Cartes et titres ----- */
+  .card { @apply rounded-card border border-line bg-white p-5 shadow-card; }
+  .card-hover { @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-pop; }
+  .card-title { @apply text-lg font-extrabold text-navy; }
+  .page-intro { @apply text-sm text-muted; }
+
+  /* ----- Pastilles ----- */
+  .badge { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold; }
+  .badge-ok { @apply bg-success/15 text-success-ink; }
+  .badge-busy { @apply bg-amber/20 text-primary-dark; }
+  .badge-off { @apply bg-danger/10 text-danger-ink; }
+  .badge-soft { @apply bg-primary-soft text-primary-dark; }
+
+  /* ----- Messages ----- */
+  .alert-error { @apply rounded-2xl border border-danger/40 bg-white p-4 text-sm font-semibold text-danger-ink; }
+  .alert-warn { @apply rounded-2xl border border-warning bg-white p-4 text-sm text-ink; }
+
+  /* ----- Chargement (squelette) ----- */
+  .skeleton { @apply animate-pulse rounded-2xl bg-line/60; }
+}
+
+/* Apparition douce des bulles de conversation */
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.bubble-in { animation: bubble-in 0.3s ease-out; }
+
+
+/* ----- Bulles de conversation : petite queue du côté de celui qui parle ----- */
+.bubble { position: relative; }
+.bubble::before {
+  content: '';
+  position: absolute;
+  bottom: 10px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.bubble-doll::before { left: -5px; border-bottom-left-radius: 3px; }
+.bubble-child::before { right: -5px; border-bottom-right-radius: 3px; }
+
+/* Les trois points « la poupée réfléchit » */
+@keyframes dot-bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+.thinking-dot { animation: dot-bounce 1.2s infinite ease-in-out; }
+
+/* La poupée respire quand elle attend, rebondit quand elle parle ou réfléchit */
+@keyframes doll-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@keyframes doll-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.doll-breathe { animation: doll-breathe 3.2s ease-in-out infinite; }
+.doll-bounce { animation: doll-bounce 0.9s ease-in-out infinite; }
+
+/* Décor flottant et étoiles qui apparaissent */
+@keyframes float-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.float-slow { animation: float-slow 6s ease-in-out infinite; }
+@keyframes star-pop { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.25); } 100% { transform: scale(1); opacity: 1; } }
+.star-pop { animation: star-pop 0.5s ease-out both; }
+
+/* Apparition douce de chaque page */
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+main > * { animation: page-in 0.25s ease-out; }
+
+/* Point qui pulse quand la poupée est en ligne */
+@keyframes soft-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(61 190 139 / 0.5); }
+  50% { box-shadow: 0 0 0 6px rgb(61 190 139 / 0); }
+}
+.pulse-dot { animation: soft-pulse 2s infinite; }
+
+/* Accessibilité : coupe les animations pour les personnes qui le demandent dans leur système */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
