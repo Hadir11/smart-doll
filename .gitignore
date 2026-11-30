@@ -1,6 +1,12 @@
-﻿.env
+.env
 .venv/
 __pycache__/
 *.db
 mosquitto/config/passwd
 mosquitto/data/
+node_modules/
+dist/
+.angular/
+*.log
+secrets.h
+firmware/tests/06_test_wifi/secrets.h
