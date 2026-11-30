@@ -4,3 +4,4 @@ dist/
 *.log
 secrets.h
 .env
+firmware/tests/06_test_wifi/secrets.h
