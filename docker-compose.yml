@@ -1,10 +1,20 @@
 services:
-  mosquitto:
-    image: eclipse-mosquitto:2
-    container_name: mosquitto
+  smart-doll:
+    build: .
+    image: smart-doll:test
+    container_name: smart-doll
     restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    env_file: .env
+    environment:
+      MQTT_HOST: localhost
     ports:
-      - "1883:1883"
+      - "1883:1883"   # MQTT (the doll connects here)
+      - "8000:8000"   # API
+      - "4200:4000"   # parents' web app
     volumes:
-      - ./mosquitto/config:/mosquitto/config
-      - ./mosquitto/data:/mosquitto/data
+      - smart-doll-data:/data
+
+volumes:
+  smart-doll-data:
