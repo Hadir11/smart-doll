@@ -1,0 +1,5 @@
+id,email,password_hash,created_at
+1,salma@smartdoll.com,$2b$12$8d.dPWYiZL3k1Ap8LpdOTeFxCL5jCCFWbaYHO5Mcb.CL/XzD.SLLa,2026-11-27 20:44:42.110426+00
+2,yessmineketata16@gmail.com,$2b$12$t3WaAaN3UhnsOJO9EgTo6u2E8gPHUxs03il0olCmddzOlN4UWQTJq,2026-11-29 09:48:10.665522+00
+3,test-nesrine-1795947678@exemple.com,$2b$12$3OVIWYP18w.ztcVQJUPRiOQSfrHZL7GaiyKuhjtSyxCRF..azKQJG,2026-11-29 10:21:25.606029+00
+4,nesrineketata7@gmail.com,$2b$12$/MyNZ7Maue/z1z3z9ZFbQuhq0UihnAAjQaCEHWL6LXfjpNavHpgJu,2026-11-29 10:28:02.625901+00

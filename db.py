@@ -1,108 +1,250 @@
+"""Data layer backed by a json-server instance (https://github.com/typicode/json-server).
+
+json-server exposes db.json as a REST API (GET/POST/PATCH/DELETE on /<table>).
+It has no joins, no aggregation and no constraints, so those are done here in Python.
+"""
 import os
+import time
+from datetime import datetime, timezone
+
+import httpx
 from dotenv import load_dotenv
-from psycopg_pool import ConnectionPool
-from psycopg.rows import dict_row
 
 load_dotenv()
 
-pool = ConnectionPool(
-    os.environ["DATABASE_URL"],
-    min_size=1, max_size=5, open=False,
-    kwargs={"row_factory": dict_row, "prepare_threshold": None},
-)
+BASE_URL = os.environ.get("JSON_SERVER_URL", "http://127.0.0.1:3000")
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS parents (
-  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT now());
-CREATE TABLE IF NOT EXISTS children (
-  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  parent_id BIGINT REFERENCES parents(id), name TEXT NOT NULL, age INT, doll_id TEXT);
-CREATE TABLE IF NOT EXISTS topics (
-  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  parent_id BIGINT REFERENCES parents(id), title TEXT NOT NULL, subject TEXT,
-  content TEXT, active BOOLEAN DEFAULT true);
-CREATE TABLE IF NOT EXISTS sessions (
-  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  child_id BIGINT REFERENCES children(id), topic_id BIGINT REFERENCES topics(id),
-  started_at TIMESTAMPTZ DEFAULT now(), ended_at TIMESTAMPTZ);
-CREATE TABLE IF NOT EXISTS messages (
-  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  session_id BIGINT REFERENCES sessions(id), role TEXT NOT NULL,
-  text TEXT, created_at TIMESTAMPTZ DEFAULT now());
-CREATE TABLE IF NOT EXISTS attempts (
-  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  session_id BIGINT REFERENCES sessions(id), topic_id BIGINT REFERENCES topics(id),
-  question TEXT, child_answer TEXT, is_correct BOOLEAN, difficulty INT,
-  created_at TIMESTAMPTZ DEFAULT now());
-CREATE TABLE IF NOT EXISTS events (
-  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  doll_id TEXT, type TEXT, detail TEXT, created_at TIMESTAMPTZ DEFAULT now());
+client = httpx.Client(base_url=BASE_URL, timeout=10)
 
-CREATE TABLE IF NOT EXISTS progress (
-  child_id BIGINT REFERENCES children(id), topic_id BIGINT REFERENCES topics(id),
-  level INT DEFAULT 1, updated_at TIMESTAMPTZ DEFAULT now(),
-  PRIMARY KEY (child_id, topic_id));
-  
-ALTER TABLE parents  ENABLE ROW LEVEL SECURITY;
-ALTER TABLE children ENABLE ROW LEVEL SECURITY;
-ALTER TABLE topics   ENABLE ROW LEVEL SECURITY;
-ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
-ALTER TABLE attempts ENABLE ROW LEVEL SECURITY;
-ALTER TABLE events   ENABLE ROW LEVEL SECURITY;
-ALTER TABLE progress ENABLE ROW LEVEL SECURITY;
-"""
+
+class IntegrityError(Exception):
+    """Raised when an operation would break a reference (replaces the SQL foreign key error)."""
+
+
+def _now():
+    return datetime.now(timezone.utc).isoformat()
+
 
 def init_db():
-    pool.open()
-    with pool.connection() as conn:
-        conn.execute(SCHEMA)
+    """Wait until json-server answers. The tables come from db.json."""
+    last = None
+    for _ in range(30):
+        try:
+            client.get("/parents", params={"_limit": 1}).raise_for_status()
+            return
+        except Exception as e:
+            last = e
+            time.sleep(1)
+    raise RuntimeError(f"json-server not reachable at {BASE_URL}: {last}")
 
-def log_event(doll_id, type_, detail=""):
-    with pool.connection() as conn:
-        conn.execute("INSERT INTO events (doll_id, type, detail) VALUES (%s,%s,%s)",
-                     (doll_id, type_, detail))
 
-def fetch_all(sql, params=()):
-    with pool.connection() as conn:
-        return conn.execute(sql, params).fetchall()
-      
-def fetch_one(sql, params=()):
-    with pool.connection() as conn:
-        return conn.execute(sql, params).fetchone()
+# ---------- generic helpers ----------
+def find(table, _sort=None, _order="asc", _limit=None, **filters):
+    params = {k: (str(v).lower() if isinstance(v, bool) else v) for k, v in filters.items()}
+    if _sort:
+        params.update({"_sort": _sort, "_order": _order})
+    if _limit:
+        params["_limit"] = _limit
+    r = client.get(f"/{table}", params=params)
+    r.raise_for_status()
+    return r.json()
 
-def execute(sql, params=()):
-    with pool.connection() as conn:
-        conn.execute(sql, params)
-        
+
+def find_one(table, **filters):
+    rows = find(table, **filters)
+    return rows[0] if rows else None
+
+
+def get(table, id_):
+    r = client.get(f"/{table}/{id_}")
+    if r.status_code == 404:
+        return None
+    r.raise_for_status()
+    return r.json()
+
+
+def insert(table, **fields):
+    r = client.post(f"/{table}", json=fields)
+    r.raise_for_status()
+    return r.json()
+
+
+def update(table, id_, **fields):
+    r = client.patch(f"/{table}/{id_}", json=fields)
+    if r.status_code == 404:
+        return None
+    r.raise_for_status()
+    return r.json()
+
+
+def delete(table, id_):
+    r = client.delete(f"/{table}/{id_}")
+    if r.status_code == 404:
+        return False
+    r.raise_for_status()
+    return True
+
+
+# ---------- parents ----------
+def get_parent_by_email(email):
+    return find_one("parents", email=email.strip().lower())
+
+
+def create_parent(email, password_hash):
+    return insert("parents", email=email.strip().lower(), password_hash=password_hash, created_at=_now())
+
+
+# ---------- children ----------
+def list_children(parent_id):
+    return find("children", _sort="id", parent_id=parent_id)
+
+
+def get_child(child_id):
+    return get("children", child_id)
+
+
+def create_child(parent_id, name, age, doll_id):
+    return insert("children", parent_id=parent_id, name=name, age=age, doll_id=doll_id)
+
+
+def update_child(child_id, parent_id, name, age, doll_id):
+    child = get("children", child_id)
+    if not child or child["parent_id"] != parent_id:
+        return None
+    return update("children", child_id, name=name, age=age, doll_id=doll_id)
+
+
+def own_child(child_id, parent_id):
+    child = get("children", child_id)
+    return child if child and child["parent_id"] == parent_id else None
+
+
+def doll_owned_by(doll_id, parent_id):
+    return find_one("children", doll_id=doll_id, parent_id=parent_id)
+
+
+# ---------- topics ----------
+def list_topics(parent_id):
+    return find("topics", _sort="id", parent_id=parent_id)
+
 
 def get_topic(topic_id):
-    return fetch_one("SELECT * FROM topics WHERE id=%s", (topic_id,))
+    return get("topics", topic_id)
 
+
+def get_active_topic(topic_id, parent_id):
+    t = get("topics", topic_id)
+    return t if t and t["parent_id"] == parent_id and t["active"] else None
+
+
+def create_topic(parent_id, title, subject, content, active):
+    return insert("topics", parent_id=parent_id, title=title, subject=subject,
+                  content=content, active=active)
+
+
+def update_topic(topic_id, parent_id, title, subject, content, active):
+    t = get("topics", topic_id)
+    if not t or t["parent_id"] != parent_id:
+        return None
+    return update("topics", topic_id, title=title, subject=subject, content=content, active=active)
+
+
+def delete_topic(topic_id, parent_id):
+    """True if deleted, False if not found. Raises IntegrityError if the topic has history."""
+    t = get("topics", topic_id)
+    if not t or t["parent_id"] != parent_id:
+        return False
+    if (find("sessions", topic_id=topic_id, _limit=1) or find("attempts", topic_id=topic_id, _limit=1)
+            or find("progress", topic_id=topic_id, _limit=1)):
+        raise IntegrityError("topic has history")
+    return delete("topics", topic_id)
+
+
+# ---------- progress ----------
 def get_level(child_id, topic_id):
-    row = fetch_one("SELECT level FROM progress WHERE child_id=%s AND topic_id=%s", (child_id, topic_id))
+    row = find_one("progress", child_id=child_id, topic_id=topic_id)
     return row["level"] if row else 1
 
-def save_level(child_id, topic_id, level):
-    execute("""INSERT INTO progress (child_id, topic_id, level) VALUES (%s,%s,%s)
-               ON CONFLICT (child_id, topic_id) DO UPDATE SET level=EXCLUDED.level, updated_at=now()""",
-            (child_id, topic_id, level))
 
+def save_level(child_id, topic_id, level):
+    row = find_one("progress", child_id=child_id, topic_id=topic_id)
+    if row:
+        update("progress", row["id"], level=level, updated_at=_now())
+    else:
+        insert("progress", child_id=child_id, topic_id=topic_id, level=level, updated_at=_now())
+
+
+# ---------- sessions / messages / attempts ----------
 def create_session(child_id, topic_id):
-    return fetch_one("INSERT INTO sessions (child_id, topic_id) VALUES (%s,%s) RETURNING id",
-                     (child_id, topic_id))["id"]
+    return insert("sessions", child_id=child_id, topic_id=topic_id, started_at=_now(), ended_at=None)["id"]
+
 
 def end_session(session_id):
-    execute("UPDATE sessions SET ended_at=now() WHERE id=%s", (session_id,))
+    update("sessions", session_id, ended_at=_now())
+
 
 def add_message(session_id, role, text):
-    execute("INSERT INTO messages (session_id, role, text) VALUES (%s,%s,%s)", (session_id, role, text))
+    insert("messages", session_id=session_id, role=role, text=text, created_at=_now())
+
 
 def add_attempt(session_id, topic_id, question, answer, is_correct, difficulty):
-    execute("""INSERT INTO attempts (session_id, topic_id, question, child_answer, is_correct, difficulty)
-               VALUES (%s,%s,%s,%s,%s,%s)""",
-            (session_id, topic_id, question, answer, is_correct, difficulty))
-def get_child(child_id):
-    return fetch_one("SELECT * FROM children WHERE id=%s", (child_id,))
+    insert("attempts", session_id=session_id, topic_id=topic_id, question=question,
+           child_answer=answer, is_correct=is_correct, difficulty=difficulty, created_at=_now())
+
+
+def list_sessions(child_id):
+    """Sessions of a child with topic title and question/correct counts, newest first."""
+    out = []
+    for s in find("sessions", child_id=child_id, _sort="id", _order="desc"):
+        topic = get("topics", s["topic_id"])
+        attempts = find("attempts", session_id=s["id"])
+        out.append({"id": s["id"], "started_at": s["started_at"], "ended_at": s["ended_at"],
+                    "topic": topic["title"] if topic else None,
+                    "questions": len(attempts),
+                    "correct": sum(1 for a in attempts if a["is_correct"])})
+    return out
+
+
+def session_detail(session_id, parent_id):
+    s = get("sessions", session_id)
+    if not s:
+        return None
+    child = get("children", s["child_id"])
+    if not child or child["parent_id"] != parent_id:
+        return None
+    topic = get("topics", s["topic_id"])
+    return {
+        "session": {"id": s["id"], "started_at": s["started_at"], "ended_at": s["ended_at"],
+                    "topic": topic["title"] if topic else None, "child": child["name"]},
+        "messages": [{"role": m["role"], "text": m["text"], "created_at": m["created_at"]}
+                     for m in find("messages", session_id=session_id, _sort="id")],
+        "attempts": [{k: a[k] for k in ("question", "child_answer", "is_correct", "difficulty", "created_at")}
+                     for a in find("attempts", session_id=session_id, _sort="id")],
+    }
+
+
+def child_progress(child_id, parent_id):
+    session_ids = {s["id"] for s in find("sessions", child_id=child_id)}
+    attempts = [a for a in find("attempts") if a["session_id"] in session_ids]
+    levels = {p["topic_id"]: p["level"] for p in find("progress", child_id=child_id)}
+    rows = []
+    for t in find("topics", parent_id=parent_id, _sort="id"):
+        mine = [a for a in attempts if a["topic_id"] == t["id"]]
+        rows.append({"topic_id": t["id"], "title": t["title"], "total": len(mine),
+                     "correct": sum(1 for a in mine if a["is_correct"]),
+                     "level": levels.get(t["id"], 1)})
+    return rows
+
+
+# ---------- events ----------
+def log_event(doll_id, type_, detail=""):
+    insert("events", doll_id=doll_id, type=type_, detail=detail, created_at=_now())
+
+
+def list_events(limit=50):
+    return find("events", _sort="id", _order="desc", _limit=limit)
+
+
+def last_status(doll_id):
+    rows = find("events", doll_id=doll_id, type="status", _sort="id", _order="desc", _limit=1)
+    return rows[0] if rows else None

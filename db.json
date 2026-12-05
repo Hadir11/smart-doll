@@ -1,0 +1,1072 @@
+{
+  "parents": [
+    {
+      "id": 1,
+      "email": "salma@smartdoll.com",
+      "password_hash": "$2b$12$8d.dPWYiZL3k1Ap8LpdOTeFxCL5jCCFWbaYHO5Mcb.CL/XzD.SLLa",
+      "created_at": "2026-11-27T20:44:42.110426+00:00"
+    },
+    {
+      "id": 2,
+      "email": "yessmineketata16@gmail.com",
+      "password_hash": "$2b$12$t3WaAaN3UhnsOJO9EgTo6u2E8gPHUxs03il0olCmddzOlN4UWQTJq",
+      "created_at": "2026-11-29T09:48:10.665522+00:00"
+    },
+    {
+      "id": 3,
+      "email": "test-nesrine-1795947678@exemple.com",
+      "password_hash": "$2b$12$3OVIWYP18w.ztcVQJUPRiOQSfrHZL7GaiyKuhjtSyxCRF..azKQJG",
+      "created_at": "2026-11-29T10:21:25.606029+00:00"
+    },
+    {
+      "id": 4,
+      "email": "nesrineketata7@gmail.com",
+      "password_hash": "$2b$12$/MyNZ7Maue/z1z3z9ZFbQuhq0UihnAAjQaCEHWL6LXfjpNavHpgJu",
+      "created_at": "2026-11-29T10:28:02.625901+00:00"
+    }
+  ],
+  "children": [
+    {
+      "id": 1,
+      "parent_id": 1,
+      "name": "baya",
+      "age": 4,
+      "doll_id": "doll1"
+    },
+    {
+      "id": 2,
+      "parent_id": 1,
+      "name": "Youssef",
+      "age": 8,
+      "doll_id": "doll1"
+    },
+    {
+      "id": 3,
+      "parent_id": 3,
+      "name": "Test",
+      "age": 7,
+      "doll_id": "doll1"
+    },
+    {
+      "id": 4,
+      "parent_id": 4,
+      "name": "Lina",
+      "age": 6,
+      "doll_id": "doll1"
+    }
+  ],
+  "topics": [
+    {
+      "id": 1,
+      "parent_id": 1,
+      "title": "Additions",
+      "subject": "Math",
+      "content": "Additions simples jusqu'à 20",
+      "active": true
+    },
+    {
+      "id": 2,
+      "parent_id": 1,
+      "title": "multiplication",
+      "subject": "math",
+      "content": "string",
+      "active": true
+    },
+    {
+      "id": 3,
+      "parent_id": 3,
+      "title": "Test",
+      "subject": "math",
+      "content": "Additions test",
+      "active": true
+    },
+    {
+      "id": 4,
+      "parent_id": 4,
+      "title": "Les additions",
+      "subject": "math",
+      "content": "1+1=2\n2+3=5",
+      "active": true
+    }
+  ],
+  "sessions": [
+    {
+      "id": 1,
+      "child_id": 1,
+      "topic_id": 1,
+      "started_at": "2026-11-27T21:38:35.125925+00:00",
+      "ended_at": null
+    },
+    {
+      "id": 2,
+      "child_id": 1,
+      "topic_id": 1,
+      "started_at": "2026-11-27T21:44:09.486042+00:00",
+      "ended_at": "2026-11-27T21:48:33.067209+00:00"
+    },
+    {
+      "id": 3,
+      "child_id": 1,
+      "topic_id": 1,
+      "started_at": "2026-11-28T17:31:44.837849+00:00",
+      "ended_at": "2026-11-28T17:32:52.785755+00:00"
+    },
+    {
+      "id": 4,
+      "child_id": 1,
+      "topic_id": 1,
+      "started_at": "2026-11-28T17:39:22.678297+00:00",
+      "ended_at": "2026-11-28T17:40:31.340375+00:00"
+    },
+    {
+      "id": 5,
+      "child_id": 1,
+      "topic_id": 1,
+      "started_at": "2026-11-28T17:42:40.260543+00:00",
+      "ended_at": "2026-11-28T17:43:59.549502+00:00"
+    },
+    {
+      "id": 6,
+      "child_id": 1,
+      "topic_id": 1,
+      "started_at": "2026-11-28T21:39:26.427649+00:00",
+      "ended_at": "2026-11-28T21:47:57.984733+00:00"
+    },
+    {
+      "id": 7,
+      "child_id": 2,
+      "topic_id": 2,
+      "started_at": "2026-11-28T21:48:12.885716+00:00",
+      "ended_at": "2026-11-28T21:50:22.119564+00:00"
+    },
+    {
+      "id": 8,
+      "child_id": 1,
+      "topic_id": 1,
+      "started_at": "2026-11-28T22:22:48.878624+00:00",
+      "ended_at": null
+    },
+    {
+      "id": 9,
+      "child_id": 3,
+      "topic_id": 3,
+      "started_at": "2026-11-29T10:22:03.365973+00:00",
+      "ended_at": "2026-11-29T10:22:10.866091+00:00"
+    },
+    {
+      "id": 10,
+      "child_id": 4,
+      "topic_id": 4,
+      "started_at": "2026-11-29T10:29:10.945307+00:00",
+      "ended_at": "2026-11-29T10:29:24.660479+00:00"
+    },
+    {
+      "id": 11,
+      "child_id": 2,
+      "topic_id": 2,
+      "started_at": "2026-11-29T18:57:42.345083+00:00",
+      "ended_at": "2026-11-29T18:58:18.390336+00:00"
+    },
+    {
+      "id": 12,
+      "child_id": 1,
+      "topic_id": 1,
+      "started_at": "2026-11-29T19:14:36.858928+00:00",
+      "ended_at": "2026-11-29T19:14:59.52674+00:00"
+    },
+    {
+      "id": 13,
+      "child_id": 1,
+      "topic_id": 1,
+      "started_at": "2026-11-29T19:35:13.361096+00:00",
+      "ended_at": "2026-11-29T19:36:18.802426+00:00"
+    },
+    {
+      "id": 14,
+      "child_id": 2,
+      "topic_id": 2,
+      "started_at": "2026-11-29T19:36:51.453756+00:00",
+      "ended_at": "2026-11-29T19:37:59.6391+00:00"
+    }
+  ],
+  "messages": [
+    {
+      "id": 1,
+      "session_id": 1,
+      "role": "child",
+      "text": "Bonjour.",
+      "created_at": "2026-11-27T21:38:36.639161+00:00"
+    },
+    {
+      "id": 2,
+      "session_id": 1,
+      "role": "doll",
+      "text": "Bonjour petit·e ami·e ! Allons jouer avec les nombres. Quel est le résultat de 3 + 2 ?",
+      "created_at": "2026-11-27T21:38:36.810615+00:00"
+    },
+    {
+      "id": 3,
+      "session_id": 2,
+      "role": "child",
+      "text": "Bonjour.",
+      "created_at": "2026-11-27T21:44:10.274079+00:00"
+    },
+    {
+      "id": 4,
+      "session_id": 2,
+      "role": "doll",
+      "text": "Bonjour ! Je suis contente de jouer avec toi. Combien font 3 + 4 ?",
+      "created_at": "2026-11-27T21:44:10.446352+00:00"
+    },
+    {
+      "id": 5,
+      "session_id": 2,
+      "role": "child",
+      "text": "3 plus 4 égale à 7.",
+      "created_at": "2026-11-27T21:45:20.607484+00:00"
+    },
+    {
+      "id": 6,
+      "session_id": 2,
+      "role": "doll",
+      "text": "Bravo ! Tu as bien répondu. Combien font 5 + 2 ?",
+      "created_at": "2026-11-27T21:45:20.78321+00:00"
+    },
+    {
+      "id": 7,
+      "session_id": 2,
+      "role": "child",
+      "text": "Bonjour.",
+      "created_at": "2026-11-27T21:46:45.753625+00:00"
+    },
+    {
+      "id": 8,
+      "session_id": 2,
+      "role": "doll",
+      "text": "Bonjour ! On recommence, c'est amusant. Combien font 6 + 3 ?",
+      "created_at": "2026-11-27T21:46:45.922076+00:00"
+    },
+    {
+      "id": 9,
+      "session_id": 2,
+      "role": "child",
+      "text": "La réponse est 9.",
+      "created_at": "2026-11-27T21:47:32.852914+00:00"
+    },
+    {
+      "id": 10,
+      "session_id": 2,
+      "role": "doll",
+      "text": "Bravo ! C’est exactement ça. Combien font 4 + 5 ?",
+      "created_at": "2026-11-27T21:47:33.024209+00:00"
+    },
+    {
+      "id": 11,
+      "session_id": 2,
+      "role": "child",
+      "text": "C'est ça.",
+      "created_at": "2026-11-27T21:48:01.322178+00:00"
+    },
+    {
+      "id": 12,
+      "session_id": 2,
+      "role": "doll",
+      "text": "Ce n'est pas la bonne réponse, 4 + 5 = 9. Mais ne t'inquiète pas, tu vas y arriver ! Combien font 2 + 3 ?",
+      "created_at": "2026-11-27T21:48:01.494995+00:00"
+    },
+    {
+      "id": 13,
+      "session_id": 2,
+      "role": "child",
+      "text": "Bye Bye !",
+      "created_at": "2026-11-27T21:48:32.552539+00:00"
+    },
+    {
+      "id": 14,
+      "session_id": 2,
+      "role": "doll",
+      "text": "Au revoir ! À bientôt pour d'autres jeux. Bravo, la leçon est finie. À bientôt !",
+      "created_at": "2026-11-27T21:48:32.72043+00:00"
+    },
+    {
+      "id": 15,
+      "session_id": 3,
+      "role": "child",
+      "text": "Bonjour.",
+      "created_at": "2026-11-28T17:31:48.005077+00:00"
+    },
+    {
+      "id": 16,
+      "session_id": 3,
+      "role": "doll",
+      "text": "Bonjour! Prêt à compter? Combien font 3 + 2 ?",
+      "created_at": "2026-11-28T17:31:48.17384+00:00"
+    },
+    {
+      "id": 17,
+      "session_id": 3,
+      "role": "child",
+      "text": "Cinq.",
+      "created_at": "2026-11-28T17:32:04.089619+00:00"
+    },
+    {
+      "id": 18,
+      "session_id": 3,
+      "role": "doll",
+      "text": "Bravo, bien joué ! Combien font 4 + 3 ?",
+      "created_at": "2026-11-28T17:32:04.521261+00:00"
+    },
+    {
+      "id": 19,
+      "session_id": 3,
+      "role": "child",
+      "text": "6",
+      "created_at": "2026-11-28T17:32:19.765955+00:00"
+    },
+    {
+      "id": 20,
+      "session_id": 3,
+      "role": "doll",
+      "text": "Presque! Essaie encore. Combien font 5 + 2 ?",
+      "created_at": "2026-11-28T17:32:20.192883+00:00"
+    },
+    {
+      "id": 21,
+      "session_id": 3,
+      "role": "child",
+      "text": "Sankt.",
+      "created_at": "2026-11-28T17:32:36.206962+00:00"
+    },
+    {
+      "id": 22,
+      "session_id": 3,
+      "role": "doll",
+      "text": "Pas tout à fait, pense à 5+2. Combien font 2 + 3 ?",
+      "created_at": "2026-11-28T17:32:36.376245+00:00"
+    },
+    {
+      "id": 23,
+      "session_id": 3,
+      "role": "child",
+      "text": "Bye.",
+      "created_at": "2026-11-28T17:32:52.016334+00:00"
+    },
+    {
+      "id": 24,
+      "session_id": 3,
+      "role": "doll",
+      "text": "D'accord, on arrête ici. À bientôt !",
+      "created_at": "2026-11-28T17:32:52.446236+00:00"
+    },
+    {
+      "id": 25,
+      "session_id": 4,
+      "role": "child",
+      "text": "Hello.",
+      "created_at": "2026-11-28T17:39:23.565376+00:00"
+    },
+    {
+      "id": 26,
+      "session_id": 4,
+      "role": "doll",
+      "text": "Combien font 3 plus 2 ?",
+      "created_at": "2026-11-28T17:39:23.739532+00:00"
+    },
+    {
+      "id": 27,
+      "session_id": 4,
+      "role": "child",
+      "text": "3 plus 2 font 5.",
+      "created_at": "2026-11-28T17:39:38.953906+00:00"
+    },
+    {
+      "id": 28,
+      "session_id": 4,
+      "role": "doll",
+      "text": "Bravo, c'est exact ! Combien font 4 plus 1 ?",
+      "created_at": "2026-11-28T17:39:39.127274+00:00"
+    },
+    {
+      "id": 29,
+      "session_id": 4,
+      "role": "child",
+      "text": "Ça fait 6.",
+      "created_at": "2026-11-28T17:39:55.613905+00:00"
+    },
+    {
+      "id": 30,
+      "session_id": 4,
+      "role": "doll",
+      "text": "Presque ! Quatre plus un font cinq. Combien font 2 plus 3 ?",
+      "created_at": "2026-11-28T17:39:55.786377+00:00"
+    },
+    {
+      "id": 31,
+      "session_id": 4,
+      "role": "child",
+      "text": "Ça fait cinq.",
+      "created_at": "2026-11-28T17:40:15.578995+00:00"
+    },
+    {
+      "id": 32,
+      "session_id": 4,
+      "role": "doll",
+      "text": "Bravo ! Combien font 1 plus 4 ?",
+      "created_at": "2026-11-28T17:40:15.752384+00:00"
+    },
+    {
+      "id": 33,
+      "session_id": 4,
+      "role": "child",
+      "text": "Bye bye.",
+      "created_at": "2026-11-28T17:40:30.508469+00:00"
+    },
+    {
+      "id": 34,
+      "session_id": 4,
+      "role": "doll",
+      "text": "D'accord, on arrête ici. À bientôt !",
+      "created_at": "2026-11-28T17:40:30.996281+00:00"
+    },
+    {
+      "id": 35,
+      "session_id": 5,
+      "role": "child",
+      "text": "Bonjour.",
+      "created_at": "2026-11-28T17:42:41.661871+00:00"
+    },
+    {
+      "id": 36,
+      "session_id": 5,
+      "role": "doll",
+      "text": "Bonjour ! Combien font 2 + 3 ?",
+      "created_at": "2026-11-28T17:42:41.83491+00:00"
+    },
+    {
+      "id": 37,
+      "session_id": 5,
+      "role": "child",
+      "text": "V5",
+      "created_at": "2026-11-28T17:42:53.66163+00:00"
+    },
+    {
+      "id": 38,
+      "session_id": 5,
+      "role": "doll",
+      "text": "Ce n'est pas ça, deux plus trois font cinq. Combien font 4 + 1 ?",
+      "created_at": "2026-11-28T17:42:53.835124+00:00"
+    },
+    {
+      "id": 39,
+      "session_id": 5,
+      "role": "child",
+      "text": "La réponse est 5.",
+      "created_at": "2026-11-28T17:43:10.28207+00:00"
+    },
+    {
+      "id": 40,
+      "session_id": 5,
+      "role": "doll",
+      "text": "Bravo, c’est exact ! Combien font 3 + 2 ?",
+      "created_at": "2026-11-28T17:43:10.458662+00:00"
+    },
+    {
+      "id": 41,
+      "session_id": 5,
+      "role": "child",
+      "text": "La réponse est 5.",
+      "created_at": "2026-11-28T17:43:27.313448+00:00"
+    },
+    {
+      "id": 42,
+      "session_id": 5,
+      "role": "doll",
+      "text": "Bravo, c’est exact ! Combien font 1 + 4 ?",
+      "created_at": "2026-11-28T17:43:27.486097+00:00"
+    },
+    {
+      "id": 43,
+      "session_id": 5,
+      "role": "child",
+      "text": "Ça fait 8.",
+      "created_at": "2026-11-28T17:43:43.756884+00:00"
+    },
+    {
+      "id": 44,
+      "session_id": 5,
+      "role": "doll",
+      "text": "Presque ! Un plus quatre font cinq. Combien font 2 + 6 ?",
+      "created_at": "2026-11-28T17:43:43.932566+00:00"
+    },
+    {
+      "id": 45,
+      "session_id": 5,
+      "role": "child",
+      "text": "Ça fait 10.",
+      "created_at": "2026-11-28T17:43:58.848025+00:00"
+    },
+    {
+      "id": 46,
+      "session_id": 5,
+      "role": "doll",
+      "text": "Presque ! Deux plus six font huit. Bravo, la leçon est finie. À bientôt !",
+      "created_at": "2026-11-28T17:43:59.021903+00:00"
+    },
+    {
+      "id": 47,
+      "session_id": 6,
+      "role": "doll",
+      "text": "Salut {name} ! Combien font 3 + 2 ?",
+      "created_at": "2026-11-28T21:39:28.116407+00:00"
+    },
+    {
+      "id": 48,
+      "session_id": 7,
+      "role": "doll",
+      "text": "Bonjour {name} ! Prêt·e pour les multiplications ? Combien font 2 × 3 ?",
+      "created_at": "2026-11-28T21:48:13.680095+00:00"
+    },
+    {
+      "id": 49,
+      "session_id": 8,
+      "role": "doll",
+      "text": "Baya, combien font trois plus deux ?",
+      "created_at": "2026-11-28T22:22:50.024321+00:00"
+    },
+    {
+      "id": 50,
+      "session_id": 11,
+      "role": "doll",
+      "text": "Bonjour Youssef ! Combien font trois fois deux ?",
+      "created_at": "2026-11-29T18:57:44.603657+00:00"
+    },
+    {
+      "id": 51,
+      "session_id": 12,
+      "role": "doll",
+      "text": "Baya, combien font trois plus deux ?",
+      "created_at": "2026-11-29T19:14:37.772162+00:00"
+    },
+    {
+      "id": 52,
+      "session_id": 13,
+      "role": "doll",
+      "text": "Bonjour Baya ! Combien font trois plus deux ?",
+      "created_at": "2026-11-29T19:35:14.839392+00:00"
+    },
+    {
+      "id": 53,
+      "session_id": 13,
+      "role": "child",
+      "text": "5",
+      "created_at": "2026-11-29T19:35:30.987918+00:00"
+    },
+    {
+      "id": 54,
+      "session_id": 13,
+      "role": "doll",
+      "text": "Bravo, c'est exact ! Combien font quatre plus trois ?",
+      "created_at": "2026-11-29T19:35:31.160639+00:00"
+    },
+    {
+      "id": 55,
+      "session_id": 13,
+      "role": "child",
+      "text": "Ça fait 3",
+      "created_at": "2026-11-29T19:35:47.778482+00:00"
+    },
+    {
+      "id": 56,
+      "session_id": 13,
+      "role": "doll",
+      "text": "Presque Baya, quatre plus trois font sept. Combien font cinq plus deux ?",
+      "created_at": "2026-11-29T19:35:47.952113+00:00"
+    },
+    {
+      "id": 57,
+      "session_id": 13,
+      "role": "child",
+      "text": "Sous-titrage Société Radio-Canada",
+      "created_at": "2026-11-29T19:36:04.079955+00:00"
+    },
+    {
+      "id": 58,
+      "session_id": 13,
+      "role": "doll",
+      "text": "Presque Baya, cinq plus deux font sept. Combien font trois plus trois ?",
+      "created_at": "2026-11-29T19:36:04.252179+00:00"
+    },
+    {
+      "id": 59,
+      "session_id": 13,
+      "role": "child",
+      "text": "Au revoir",
+      "created_at": "2026-11-29T19:36:18.283266+00:00"
+    },
+    {
+      "id": 60,
+      "session_id": 13,
+      "role": "doll",
+      "text": "D'accord, on arrête ici. À bientôt !",
+      "created_at": "2026-11-29T19:36:18.456208+00:00"
+    },
+    {
+      "id": 61,
+      "session_id": 14,
+      "role": "doll",
+      "text": "Bonjour Youssef ! Combien font deux fois trois ?",
+      "created_at": "2026-11-29T19:36:52.476464+00:00"
+    },
+    {
+      "id": 62,
+      "session_id": 14,
+      "role": "child",
+      "text": "Ça fait 6.",
+      "created_at": "2026-11-29T19:37:07.318104+00:00"
+    },
+    {
+      "id": 63,
+      "session_id": 14,
+      "role": "doll",
+      "text": "Bravo Youssef, c'est exact ! Combien font quatre fois deux ?",
+      "created_at": "2026-11-29T19:37:07.490975+00:00"
+    },
+    {
+      "id": 64,
+      "session_id": 14,
+      "role": "child",
+      "text": "et neuf !",
+      "created_at": "2026-11-29T19:37:23.068803+00:00"
+    },
+    {
+      "id": 65,
+      "session_id": 14,
+      "role": "doll",
+      "text": "Pas tout à fait, quatre fois deux font huit. Combien font trois fois quatre ?",
+      "created_at": "2026-11-29T19:37:23.241081+00:00"
+    },
+    {
+      "id": 66,
+      "session_id": 14,
+      "role": "child",
+      "text": "tout à l'heure",
+      "created_at": "2026-11-29T19:37:38.985107+00:00"
+    },
+    {
+      "id": 67,
+      "session_id": 14,
+      "role": "doll",
+      "text": "Pas encore, trois fois quatre font douze. Bravo pour essayer, Youssef ! Combien font cinq fois deux ?",
+      "created_at": "2026-11-29T19:37:39.155881+00:00"
+    },
+    {
+      "id": 68,
+      "session_id": 14,
+      "role": "child",
+      "text": "Bye bye !",
+      "created_at": "2026-11-29T19:37:59.12865+00:00"
+    },
+    {
+      "id": 69,
+      "session_id": 14,
+      "role": "doll",
+      "text": "D'accord, on arrête ici. À bientôt !",
+      "created_at": "2026-11-29T19:37:59.297862+00:00"
+    }
+  ],
+  "attempts": [
+    {
+      "id": 1,
+      "session_id": 2,
+      "topic_id": 1,
+      "question": "Combien font 3 + 4 ?",
+      "child_answer": "3 plus 4 égale à 7.",
+      "is_correct": true,
+      "difficulty": 1,
+      "created_at": "2026-11-27T21:45:20.953125+00:00"
+    },
+    {
+      "id": 2,
+      "session_id": 2,
+      "topic_id": 1,
+      "question": "Combien font 6 + 3 ?",
+      "child_answer": "La réponse est 9.",
+      "is_correct": true,
+      "difficulty": 1,
+      "created_at": "2026-11-27T21:47:33.195386+00:00"
+    },
+    {
+      "id": 3,
+      "session_id": 2,
+      "topic_id": 1,
+      "question": "Combien font 4 + 5 ?",
+      "child_answer": "C'est ça.",
+      "is_correct": false,
+      "difficulty": 1,
+      "created_at": "2026-11-27T21:48:01.66162+00:00"
+    },
+    {
+      "id": 4,
+      "session_id": 3,
+      "topic_id": 1,
+      "question": "Combien font 3 + 2 ?",
+      "child_answer": "Cinq.",
+      "is_correct": true,
+      "difficulty": 1,
+      "created_at": "2026-11-28T17:32:04.690711+00:00"
+    },
+    {
+      "id": 5,
+      "session_id": 3,
+      "topic_id": 1,
+      "question": "Combien font 4 + 3 ?",
+      "child_answer": "6",
+      "is_correct": false,
+      "difficulty": 1,
+      "created_at": "2026-11-28T17:32:20.361164+00:00"
+    },
+    {
+      "id": 6,
+      "session_id": 3,
+      "topic_id": 1,
+      "question": "Combien font 5 + 2 ?",
+      "child_answer": "Sankt.",
+      "is_correct": false,
+      "difficulty": 1,
+      "created_at": "2026-11-28T17:32:36.805699+00:00"
+    },
+    {
+      "id": 7,
+      "session_id": 4,
+      "topic_id": 1,
+      "question": "Combien font 3 plus 2 ?",
+      "child_answer": "3 plus 2 font 5.",
+      "is_correct": true,
+      "difficulty": 1,
+      "created_at": "2026-11-28T17:39:39.301098+00:00"
+    },
+    {
+      "id": 8,
+      "session_id": 4,
+      "topic_id": 1,
+      "question": "Combien font 4 plus 1 ?",
+      "child_answer": "Ça fait 6.",
+      "is_correct": false,
+      "difficulty": 1,
+      "created_at": "2026-11-28T17:39:55.960551+00:00"
+    },
+    {
+      "id": 9,
+      "session_id": 4,
+      "topic_id": 1,
+      "question": "Combien font 2 plus 3 ?",
+      "child_answer": "Ça fait cinq.",
+      "is_correct": true,
+      "difficulty": 1,
+      "created_at": "2026-11-28T17:40:15.926037+00:00"
+    },
+    {
+      "id": 10,
+      "session_id": 5,
+      "topic_id": 1,
+      "question": "Bonjour ! Combien font 2 + 3 ?",
+      "child_answer": "V5",
+      "is_correct": false,
+      "difficulty": 1,
+      "created_at": "2026-11-28T17:42:54.012586+00:00"
+    },
+    {
+      "id": 11,
+      "session_id": 5,
+      "topic_id": 1,
+      "question": "Combien font 4 + 1 ?",
+      "child_answer": "La réponse est 5.",
+      "is_correct": true,
+      "difficulty": 1,
+      "created_at": "2026-11-28T17:43:10.633307+00:00"
+    },
+    {
+      "id": 12,
+      "session_id": 5,
+      "topic_id": 1,
+      "question": "Combien font 3 + 2 ?",
+      "child_answer": "La réponse est 5.",
+      "is_correct": true,
+      "difficulty": 1,
+      "created_at": "2026-11-28T17:43:27.65844+00:00"
+    },
+    {
+      "id": 13,
+      "session_id": 5,
+      "topic_id": 1,
+      "question": "Combien font 1 + 4 ?",
+      "child_answer": "Ça fait 8.",
+      "is_correct": false,
+      "difficulty": 1,
+      "created_at": "2026-11-28T17:43:44.107003+00:00"
+    },
+    {
+      "id": 14,
+      "session_id": 5,
+      "topic_id": 1,
+      "question": "Combien font 2 + 6 ?",
+      "child_answer": "Ça fait 10.",
+      "is_correct": false,
+      "difficulty": 1,
+      "created_at": "2026-11-28T17:43:59.196495+00:00"
+    },
+    {
+      "id": 15,
+      "session_id": 13,
+      "topic_id": 1,
+      "question": "Bonjour Baya ! Combien font trois plus deux ?",
+      "child_answer": "5",
+      "is_correct": true,
+      "difficulty": 1,
+      "created_at": "2026-11-29T19:35:31.334649+00:00"
+    },
+    {
+      "id": 16,
+      "session_id": 13,
+      "topic_id": 1,
+      "question": "Combien font quatre plus trois ?",
+      "child_answer": "Ça fait 3",
+      "is_correct": false,
+      "difficulty": 1,
+      "created_at": "2026-11-29T19:35:48.124935+00:00"
+    },
+    {
+      "id": 17,
+      "session_id": 13,
+      "topic_id": 1,
+      "question": "Combien font cinq plus deux ?",
+      "child_answer": "Sous-titrage Société Radio-Canada",
+      "is_correct": false,
+      "difficulty": 1,
+      "created_at": "2026-11-29T19:36:04.425398+00:00"
+    },
+    {
+      "id": 18,
+      "session_id": 14,
+      "topic_id": 2,
+      "question": "Bonjour Youssef ! Combien font deux fois trois ?",
+      "child_answer": "Ça fait 6.",
+      "is_correct": true,
+      "difficulty": 1,
+      "created_at": "2026-11-29T19:37:07.66623+00:00"
+    },
+    {
+      "id": 19,
+      "session_id": 14,
+      "topic_id": 2,
+      "question": "Combien font quatre fois deux ?",
+      "child_answer": "et neuf !",
+      "is_correct": false,
+      "difficulty": 1,
+      "created_at": "2026-11-29T19:37:23.416076+00:00"
+    },
+    {
+      "id": 20,
+      "session_id": 14,
+      "topic_id": 2,
+      "question": "Combien font trois fois quatre ?",
+      "child_answer": "tout à l'heure",
+      "is_correct": false,
+      "difficulty": 1,
+      "created_at": "2026-11-29T19:37:39.325064+00:00"
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-27T21:38:24.931723+00:00"
+    },
+    {
+      "id": 2,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-27T21:43:32.297809+00:00"
+    },
+    {
+      "id": 3,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-27T21:43:52.334799+00:00"
+    },
+    {
+      "id": 4,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-27T21:44:01.802875+00:00"
+    },
+    {
+      "id": 5,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-27T21:46:04.776012+00:00"
+    },
+    {
+      "id": 6,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-27T21:46:36.63354+00:00"
+    },
+    {
+      "id": 7,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-28T17:31:19.149466+00:00"
+    },
+    {
+      "id": 8,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-28T17:31:37.605898+00:00"
+    },
+    {
+      "id": 9,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-28T17:39:03.515541+00:00"
+    },
+    {
+      "id": 10,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-28T17:39:18.322509+00:00"
+    },
+    {
+      "id": 11,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-28T17:42:31.686426+00:00"
+    },
+    {
+      "id": 12,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-28T17:42:36.44636+00:00"
+    },
+    {
+      "id": 13,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-28T21:36:17.299631+00:00"
+    },
+    {
+      "id": 14,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-28T21:36:24.529423+00:00"
+    },
+    {
+      "id": 15,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-28T22:21:27.620189+00:00"
+    },
+    {
+      "id": 16,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-28T22:41:05.89821+00:00"
+    },
+    {
+      "id": 17,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-28T22:41:12.166792+00:00"
+    },
+    {
+      "id": 18,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-28T22:42:14.663836+00:00"
+    },
+    {
+      "id": 19,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-29T18:57:26.643789+00:00"
+    },
+    {
+      "id": 20,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-29T18:58:33.623984+00:00"
+    },
+    {
+      "id": 21,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-29T19:33:10.527699+00:00"
+    },
+    {
+      "id": 22,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-29T19:35:08.521638+00:00"
+    },
+    {
+      "id": 23,
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-11-29T19:36:48.004812+00:00"
+    }
+  ],
+  "progress": [
+    {
+      "child_id": 1,
+      "topic_id": 1,
+      "level": 1,
+      "updated_at": "2026-11-29T19:36:18.628448+00:00",
+      "id": 1
+    },
+    {
+      "child_id": 2,
+      "topic_id": 2,
+      "level": 1,
+      "updated_at": "2026-11-29T19:37:59.468338+00:00",
+      "id": 2
+    },
+    {
+      "child_id": 3,
+      "topic_id": 3,
+      "level": 1,
+      "updated_at": "2026-11-29T10:22:10.646032+00:00",
+      "id": 3
+    },
+    {
+      "child_id": 4,
+      "topic_id": 4,
+      "level": 1,
+      "updated_at": "2026-11-29T10:29:24.445385+00:00",
+      "id": 4
+    }
+  ]
+}

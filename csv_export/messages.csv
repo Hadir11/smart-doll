@@ -1,0 +1,70 @@
+id,session_id,role,text,created_at
+1,1,child,Bonjour.,2026-11-27 21:38:36.639161+00
+2,1,doll,Bonjour petit·e ami·e ! Allons jouer avec les nombres. Quel est le résultat de 3 + 2 ?,2026-11-27 21:38:36.810615+00
+3,2,child,Bonjour.,2026-11-27 21:44:10.274079+00
+4,2,doll,Bonjour ! Je suis contente de jouer avec toi. Combien font 3 + 4 ?,2026-11-27 21:44:10.446352+00
+5,2,child,3 plus 4 égale à 7.,2026-11-27 21:45:20.607484+00
+6,2,doll,Bravo ! Tu as bien répondu. Combien font 5 + 2 ?,2026-11-27 21:45:20.78321+00
+7,2,child,Bonjour.,2026-11-27 21:46:45.753625+00
+8,2,doll,"Bonjour ! On recommence, c'est amusant. Combien font 6 + 3 ?",2026-11-27 21:46:45.922076+00
+9,2,child,La réponse est 9.,2026-11-27 21:47:32.852914+00
+10,2,doll,Bravo ! C’est exactement ça. Combien font 4 + 5 ?,2026-11-27 21:47:33.024209+00
+11,2,child,C'est ça.,2026-11-27 21:48:01.322178+00
+12,2,doll,"Ce n'est pas la bonne réponse, 4 + 5 = 9. Mais ne t'inquiète pas, tu vas y arriver ! Combien font 2 + 3 ?",2026-11-27 21:48:01.494995+00
+13,2,child,Bye Bye !,2026-11-27 21:48:32.552539+00
+14,2,doll,"Au revoir ! À bientôt pour d'autres jeux. Bravo, la leçon est finie. À bientôt !",2026-11-27 21:48:32.72043+00
+15,3,child,Bonjour.,2026-11-28 17:31:48.005077+00
+16,3,doll,Bonjour! Prêt à compter? Combien font 3 + 2 ?,2026-11-28 17:31:48.17384+00
+17,3,child,Cinq.,2026-11-28 17:32:04.089619+00
+18,3,doll,"Bravo, bien joué ! Combien font 4 + 3 ?",2026-11-28 17:32:04.521261+00
+19,3,child,6,2026-11-28 17:32:19.765955+00
+20,3,doll,Presque! Essaie encore. Combien font 5 + 2 ?,2026-11-28 17:32:20.192883+00
+21,3,child,Sankt.,2026-11-28 17:32:36.206962+00
+22,3,doll,"Pas tout à fait, pense à 5+2. Combien font 2 + 3 ?",2026-11-28 17:32:36.376245+00
+23,3,child,Bye.,2026-11-28 17:32:52.016334+00
+24,3,doll,"D'accord, on arrête ici. À bientôt !",2026-11-28 17:32:52.446236+00
+25,4,child,Hello.,2026-11-28 17:39:23.565376+00
+26,4,doll,Combien font 3 plus 2 ?,2026-11-28 17:39:23.739532+00
+27,4,child,3 plus 2 font 5.,2026-11-28 17:39:38.953906+00
+28,4,doll,"Bravo, c'est exact ! Combien font 4 plus 1 ?",2026-11-28 17:39:39.127274+00
+29,4,child,Ça fait 6.,2026-11-28 17:39:55.613905+00
+30,4,doll,Presque ! Quatre plus un font cinq. Combien font 2 plus 3 ?,2026-11-28 17:39:55.786377+00
+31,4,child,Ça fait cinq.,2026-11-28 17:40:15.578995+00
+32,4,doll,Bravo ! Combien font 1 plus 4 ?,2026-11-28 17:40:15.752384+00
+33,4,child,Bye bye.,2026-11-28 17:40:30.508469+00
+34,4,doll,"D'accord, on arrête ici. À bientôt !",2026-11-28 17:40:30.996281+00
+35,5,child,Bonjour.,2026-11-28 17:42:41.661871+00
+36,5,doll,Bonjour ! Combien font 2 + 3 ?,2026-11-28 17:42:41.83491+00
+37,5,child,V5,2026-11-28 17:42:53.66163+00
+38,5,doll,"Ce n'est pas ça, deux plus trois font cinq. Combien font 4 + 1 ?",2026-11-28 17:42:53.835124+00
+39,5,child,La réponse est 5.,2026-11-28 17:43:10.28207+00
+40,5,doll,"Bravo, c’est exact ! Combien font 3 + 2 ?",2026-11-28 17:43:10.458662+00
+41,5,child,La réponse est 5.,2026-11-28 17:43:27.313448+00
+42,5,doll,"Bravo, c’est exact ! Combien font 1 + 4 ?",2026-11-28 17:43:27.486097+00
+43,5,child,Ça fait 8.,2026-11-28 17:43:43.756884+00
+44,5,doll,Presque ! Un plus quatre font cinq. Combien font 2 + 6 ?,2026-11-28 17:43:43.932566+00
+45,5,child,Ça fait 10.,2026-11-28 17:43:58.848025+00
+46,5,doll,"Presque ! Deux plus six font huit. Bravo, la leçon est finie. À bientôt !",2026-11-28 17:43:59.021903+00
+47,6,doll,Salut {name} ! Combien font 3 + 2 ?,2026-11-28 21:39:28.116407+00
+48,7,doll,Bonjour {name} ! Prêt·e pour les multiplications ? Combien font 2 × 3 ?,2026-11-28 21:48:13.680095+00
+49,8,doll,"Baya, combien font trois plus deux ?",2026-11-28 22:22:50.024321+00
+50,11,doll,Bonjour Youssef ! Combien font trois fois deux ?,2026-11-29 18:57:44.603657+00
+51,12,doll,"Baya, combien font trois plus deux ?",2026-11-29 19:14:37.772162+00
+52,13,doll,Bonjour Baya ! Combien font trois plus deux ?,2026-11-29 19:35:14.839392+00
+53,13,child,5,2026-11-29 19:35:30.987918+00
+54,13,doll,"Bravo, c'est exact ! Combien font quatre plus trois ?",2026-11-29 19:35:31.160639+00
+55,13,child,Ça fait 3,2026-11-29 19:35:47.778482+00
+56,13,doll,"Presque Baya, quatre plus trois font sept. Combien font cinq plus deux ?",2026-11-29 19:35:47.952113+00
+57,13,child,Sous-titrage Société Radio-Canada,2026-11-29 19:36:04.079955+00
+58,13,doll,"Presque Baya, cinq plus deux font sept. Combien font trois plus trois ?",2026-11-29 19:36:04.252179+00
+59,13,child,Au revoir,2026-11-29 19:36:18.283266+00
+60,13,doll,"D'accord, on arrête ici. À bientôt !",2026-11-29 19:36:18.456208+00
+61,14,doll,Bonjour Youssef ! Combien font deux fois trois ?,2026-11-29 19:36:52.476464+00
+62,14,child,Ça fait 6.,2026-11-29 19:37:07.318104+00
+63,14,doll,"Bravo Youssef, c'est exact ! Combien font quatre fois deux ?",2026-11-29 19:37:07.490975+00
+64,14,child,et neuf !,2026-11-29 19:37:23.068803+00
+65,14,doll,"Pas tout à fait, quatre fois deux font huit. Combien font trois fois quatre ?",2026-11-29 19:37:23.241081+00
+66,14,child,tout à l'heure,2026-11-29 19:37:38.985107+00
+67,14,doll,"Pas encore, trois fois quatre font douze. Bravo pour essayer, Youssef ! Combien font cinq fois deux ?",2026-11-29 19:37:39.155881+00
+68,14,child,Bye bye !,2026-11-29 19:37:59.12865+00
+69,14,doll,"D'accord, on arrête ici. À bientôt !",2026-11-29 19:37:59.297862+00

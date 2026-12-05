@@ -76,7 +76,7 @@ def health():
 
 @app.get("/events")
 def list_events(limit: int = 50):
-    return db.fetch_all("SELECT * FROM events ORDER BY id DESC LIMIT %s", (limit,))
+    return db.list_events(limit)
 
 
 @app.post("/doll/{doll_id}/led/{color}")
@@ -97,12 +97,13 @@ class StartIn(BaseModel):
 async def start_lesson(doll_id: str, body: StartIn, pid: int = Depends(current_parent)):
     if mqtt_client is None:
         raise HTTPException(503, "MQTT not connected")
-    if not db.fetch_one("SELECT id FROM children WHERE id=%s AND parent_id=%s AND doll_id=%s",
-                        (body.child_id, pid, doll_id)):
+    child = db.own_child(body.child_id, pid)
+    
+    if not child or child["doll_id"] != doll_id:
         raise HTTPException(404, "Child not found for this doll")
-    if not db.fetch_one("SELECT id FROM topics WHERE id=%s AND parent_id=%s AND active",
-                        (body.topic_id, pid)):
+    if not db.get_active_topic(body.topic_id, pid):
         raise HTTPException(404, "Topic not found or inactive")
+    
     if not await voice.start_now(mqtt_client, doll_id, body.child_id, body.topic_id):
         raise HTTPException(409, "La poupée est occupée ou une leçon est déjà en cours.")
     return {"started": True}
@@ -110,6 +111,6 @@ async def start_lesson(doll_id: str, body: StartIn, pid: int = Depends(current_p
 
 @app.post("/doll/{doll_id}/stop")
 async def stop_lesson(doll_id: str, pid: int = Depends(current_parent)):
-    if not db.fetch_one("SELECT id FROM children WHERE doll_id=%s AND parent_id=%s", (doll_id, pid)):
+    if not db.doll_owned_by(doll_id, pid):
         raise HTTPException(404, "Doll not found")
     return {"stopped": await voice.stop_now(doll_id)}
