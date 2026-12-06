@@ -38,6 +38,8 @@ pids+=($!)
 # --- Database: json-server on db.json (localhost only: it has no authentication) ---
 mkdir -p /data/json-server
 [ -f /data/json-server/db.json ] || cp /opt/db.seed.json /data/json-server/db.json
+# Lessons belong to one child: give a child_id to lessons created before that change (no-op otherwise)
+python /app/migrate_topics_per_child.py /data/json-server/db.json
 export JSON_SERVER_URL="${JSON_SERVER_URL:-http://127.0.0.1:3000}"
 node /opt/json-server/node_modules/json-server/lib/cli/bin.js --watch /data/json-server/db.json \
   --host 127.0.0.1 --port 3000 --quiet &
