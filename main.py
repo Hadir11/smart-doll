@@ -101,7 +101,7 @@ async def start_lesson(doll_id: str, body: StartIn, pid: int = Depends(current_p
     
     if not child or child["doll_id"] != doll_id:
         raise HTTPException(404, "Child not found for this doll")
-    if not db.get_active_topic(body.topic_id, pid):
+    if not db.get_active_topic(body.topic_id, pid, body.child_id):
         raise HTTPException(404, "Topic not found or inactive")
     
     if not await voice.start_now(mqtt_client, doll_id, body.child_id, body.topic_id):

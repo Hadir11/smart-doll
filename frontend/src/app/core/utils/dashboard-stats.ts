@@ -1,4 +1,4 @@
-import { Progress, SessionSummary } from '../models/api.models';
+import { Child, Progress, SessionSummary } from '../models/api.models';
 
 // Statistiques du tableau de bord : fonctions pures calculées UNIQUEMENT à partir de /sessions et /progress.
 
@@ -53,4 +53,31 @@ export function sessionsPerWeek(sessions: SessionSummary[], nowMs: number, weeks
 /** Taux de réussite d'une session en % (null si aucune question). */
 export function sessionPercent(s: Pick<SessionSummary, 'questions' | 'correct'>): number | null {
   return s.questions > 0 ? Math.round((s.correct / s.questions) * 100) : null;
+}
+
+/** Une session avec l'enfant concerné (vue globale du tableau de bord). */
+export interface SessionWithChild extends SessionSummary {
+  child_id: number;
+  child_name: string;
+}
+
+/** Résumé d'un enfant pour la carte « Mes enfants ». */
+export interface ChildSummary {
+  childId: number;
+  name: string;
+  age: number | null;
+  sessions: number;
+  questions: number;
+  correct: number;
+  rate: number | null;        // % de réussite, null s'il n'a répondu à aucune question
+  lastAt: string | null;      // date de début de sa dernière session
+}
+
+export function childSummary(child: Pick<Child, 'id' | 'name' | 'age'>, sessions: SessionSummary[]): ChildSummary {
+  const stats = computeStats(sessions, null);
+  const last = sessions.reduce<string | null>((max, s) => (max === null || s.started_at > max ? s.started_at : max), null);
+  return {
+    childId: child.id, name: child.name, age: child.age,
+    sessions: stats.sessions, questions: stats.questions, correct: stats.correct, rate: stats.rate, lastAt: last,
+  };
 }

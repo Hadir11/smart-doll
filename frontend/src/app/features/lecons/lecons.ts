@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { NgClass, TitleCasePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 import { Topic, TopicInput } from '../../core/models/api.models';
+import { SelectedChildService } from '../../core/services/selected-child.service';
 import { ToastService } from '../../core/services/toast.service';
 import { TopicsService } from '../../core/services/topics.service';
 import { errorMessage } from '../../core/utils/api-error';
@@ -13,9 +14,9 @@ import { Modal } from '../../shared/ui/modal/modal';
 import { Pagination } from '../../shared/ui/pagination/pagination';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { Icon } from '../../shared/ui/icon/icon';
-import { TopicForm } from './topic-form';
+import { TopicForm, TopicSubmit } from './topic-form';
 
-/** Page Leçons : liste, ajout, modification, activation/désactivation et suppression (refusée si historique). */
+/** Page Leçons de l'enfant choisi dans l'en-tête : liste, ajout, modification, activation/désactivation et suppression (refusée si historique). */
 @Component({
   selector: 'app-lecons',
   imports: [ConfirmDialog, EmptyState, Icon, Modal, NgClass, Pagination, Skeleton, TitleCasePipe, TopicForm],
@@ -23,8 +24,11 @@ import { TopicForm } from './topic-form';
   template: `
     <div class="mx-auto max-w-3xl space-y-5">
       <div class="flex items-center justify-between gap-3">
-        <p class="page-intro">Les leçons que la poupée peut enseigner.</p>
-        <button type="button" (click)="openNew()" class="btn btn-fill">
+        <p class="page-intro">
+          @if (selected.selectedChild(); as child) { Les leçons de <strong class="text-navy">{{ child.name }}</strong>. }
+          @else { Les leçons que la poupée peut enseigner. }
+        </p>
+        <button type="button" (click)="openNew()" class="btn btn-fill" [disabled]="!selected.selectedChild()">
           <app-icon name="plus" [size]="16" /> Ajouter une leçon
         </button>
       </div>
@@ -46,9 +50,12 @@ import { TopicForm } from './topic-form';
           {{ error() }}
           <button type="button" (click)="load()" class="ml-2 font-bold underline">Réessayer</button>
         </div>
-      } @else if (topics().length === 0) {
-        <app-empty-state title="Aucune leçon pour le moment"
-          message="Créez une leçon : la poupée s’en servira pour poser des questions."
+      } @else if (selected.loaded() && !selected.selectedChild()) {
+        <app-empty-state title="Aucun enfant" message="Ajoutez un enfant avant de créer des leçons."
+          actionLabel="Ajouter un enfant" actionLink="/app/enfants" />
+      } @else if (childTopics().length === 0) {
+        <app-empty-state [title]="'Aucune leçon pour ' + (selected.selectedChild()?.name ?? 'cet enfant')"
+          message="Créez une leçon : la poupée s’en servira pour poser des questions à cet enfant."
           actionLabel="Créer une leçon" (action)="openNew()" />
       } @else {
         <ul class="space-y-3">
@@ -74,13 +81,13 @@ import { TopicForm } from './topic-form';
             </li>
           }
         </ul>
-        <app-pagination [total]="topics().length" [pageSize]="pageSize" [(page)]="page" />
+        <app-pagination [total]="childTopics().length" [pageSize]="pageSize" [(page)]="page" />
       }
     </div>
 
     @if (formOpen()) {
       <app-modal [title]="editing() ? 'Modifier la leçon' : 'Ajouter une leçon'" (closed)="close()">
-        <app-topic-form [topic]="editing()" [saving]="saving()" [error]="formError()" (saved)="save($event)" (cancelled)="close()" />
+        <app-topic-form [topic]="editing()" [children]="selected.children()" [defaultChildId]="selected.selectedChild()?.id ?? null" [saving]="saving()" [error]="formError()" (saved)="save($event)" (cancelled)="close()" />
       </app-modal>
     }
 
@@ -94,10 +101,17 @@ export class Lecons implements OnInit {
   private readonly api = inject(TopicsService);
   private readonly toast = inject(ToastService);
 
+  protected readonly selected = inject(SelectedChildService);
+
+  /** Toutes les leçons du parent ; on n'affiche que celles de l'enfant choisi. */
   protected readonly topics = signal<Topic[]>([]);
+  protected readonly childTopics = computed(() => {
+    const id = this.selected.selectedChild()?.id;
+    return this.topics().filter(t => t.child_id === id);
+  });
   protected readonly pageSize = 5;
   protected readonly page = signal(1);
-  protected readonly pageTopics = computed(() => paginate(this.topics(), this.page(), this.pageSize));
+  protected readonly pageTopics = computed(() => paginate(this.childTopics(), this.page(), this.pageSize));
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly formOpen = signal(false);
@@ -107,6 +121,14 @@ export class Lecons implements OnInit {
   protected readonly toDelete = signal<Topic | null>(null);
   /** Message affiché après un refus de suppression (409), avec le bouton « Désactiver ». */
   protected readonly notice = signal<{ text: string; topic: Topic | null } | null>(null);
+
+  constructor() {
+    // Autre enfant choisi : retour à la première page
+    effect(() => {
+      this.selected.selectedChild();
+      this.page.set(1);
+    });
+  }
 
   ngOnInit(): void {
     this.load();
@@ -138,19 +160,35 @@ export class Lecons implements OnInit {
     this.editing.set(null);
   }
 
-  protected save(body: TopicInput): void {
+  protected save({ body, childIds }: TopicSubmit): void {
     const current = this.editing();
     this.saving.set(true);
     this.formError.set('');
-    const request = current ? this.api.update(current.id, body) : this.api.add(body);
-    request.pipe(finalize(() => this.saving.set(false))).subscribe({
-      next: saved => {
-        this.replace(saved);
-        if (!current) this.page.set(pageCount(this.topics().length, this.pageSize));   // montre la leçon ajoutée (fin de liste)
-        this.toast.show(current ? 'Leçon modifiée.' : 'Leçon ajoutée.');
+    if (current) {
+      this.api.update(current.id, { ...body, child_id: current.child_id }).pipe(finalize(() => this.saving.set(false))).subscribe({
+        next: saved => {
+          this.replace(saved);
+          this.toast.show('Leçon modifiée.');
+          this.close();
+        },
+        error: err => this.formError.set(errorMessage(err)),
+      });
+      return;
+    }
+    // Création : une leçon par enfant choisi
+    this.api.addForChildren(body, childIds).pipe(finalize(() => this.saving.set(false))).subscribe({
+      next: created => {
+        created.forEach(t => this.replace(t));
+        // On reste sur l'enfant de l'en-tête s'il est concerné, sinon on passe au premier enfant concerné
+        if (!childIds.includes(this.selected.selectedChild()?.id ?? -1)) this.selected.select(childIds[0]);
+        this.page.set(pageCount(this.childTopics().length, this.pageSize));   // montre la leçon ajoutée (fin de liste)
+        this.toast.show(created.length > 1 ? `Leçon ajoutée pour ${created.length} enfants.` : 'Leçon ajoutée.');
         this.close();
       },
-      error: err => this.formError.set(errorMessage(err)),
+      error: err => {
+        this.formError.set(errorMessage(err));
+        this.load();   // certaines copies ont pu être créées avant l'erreur : on resynchronise la liste
+      },
     });
   }
 
@@ -164,7 +202,7 @@ export class Lecons implements OnInit {
   }
 
   private deactivateOrActivate(t: Topic, active: boolean): void {
-    const body: TopicInput = { title: t.title, subject: t.subject, content: t.content ?? '', active };
+    const body: TopicInput = { child_id: t.child_id, title: t.title, subject: t.subject, content: t.content ?? '', active };
     this.api.update(t.id, body).subscribe({
       next: saved => {
         this.replace(saved);

@@ -3,7 +3,7 @@
 
   <!-- md:pl-64 = place réservée à la sidebar fixe (256 px) ; min-w-0 évite tout débordement horizontal -->
   <div class="flex min-h-screen min-w-0 flex-col md:pl-64">
-    <app-header [title]="title()" (menuToggle)="menuOpen.set(true)" />
+    <app-header [title]="title()" [showChildSelector]="perChild()" (menuToggle)="menuOpen.set(true)" />
     <main class="min-w-0 flex-1 overflow-x-clip p-4 md:p-6">
       <router-outlet />
     </main>

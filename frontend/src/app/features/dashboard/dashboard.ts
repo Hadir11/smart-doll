@@ -1,20 +1,21 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { catchError, finalize, forkJoin, map, of, switchMap } from 'rxjs';
-import { Progress, SessionSummary, Topic } from '../../core/models/api.models';
+import { Child, Progress, SessionSummary, Topic } from '../../core/models/api.models';
 import { DollService } from '../../core/services/doll.service';
 import { LiveLessonService } from '../../core/services/live-lesson.service';
 import { SelectedChildService } from '../../core/services/selected-child.service';
 import { SessionsService } from '../../core/services/sessions.service';
 import { ToastService } from '../../core/services/toast.service';
 import { TopicsService } from '../../core/services/topics.service';
-import { computeStats, sessionsPerWeek } from '../../core/utils/dashboard-stats';
+import { SessionWithChild, childSummary, computeStats, sessionsPerWeek } from '../../core/utils/dashboard-stats';
 import { errorMessage } from '../../core/utils/api-error';
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog/confirm-dialog';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
+import { ChildrenOverview } from './components/children-overview';
 import { ConversationPanel } from './components/conversation-panel';
 import { DollStatusCard } from './components/doll-status-card';
 import { LessonBanner } from './components/lesson-banner';
@@ -25,23 +26,29 @@ import { StatCard } from './components/stat-card';
 import { WeeklyChart } from './components/weekly-chart';
 import { WelcomeCard } from './components/welcome-card';
 
+interface ChildData { child: Child; sessions: SessionSummary[]; progress: Progress[] | null; }
+interface ChildResult extends ChildData { sessionsError: string; progressError: string; }
+
 /**
- * Tableau de bord : contrôle de la poupée (Démarrer / Arrêter), direct par polling,
- * puis statistiques de l'enfant choisi (calculées uniquement à partir de /sessions et /progress).
+ * Tableau de bord GLOBAL : état de la poupée, indicateurs de TOUS les enfants, une carte par enfant,
+ * puis démarrage d'une leçon (c'est là, et seulement là, qu'on choisit un enfant).
+ * Le détail d'un enfant se trouve dans Progression / Historique / Leçons (sélecteur de l'en-tête).
+ * Statistiques calculées uniquement à partir de /sessions et /progress de chaque enfant.
  * Chaque bloc (poupée, leçons, statistiques) a son propre chargement, ses erreurs et son état vide :
  * un bloc qui échoue ne casse pas les autres.
  */
 @Component({
   selector: 'app-dashboard',
   imports: [
-    ConfirmDialog, ConversationPanel, DollStatusCard, EmptyState, LessonBanner, LessonLauncher, LessonResult,
-    RecentSessions, RouterLink, Skeleton, StatCard, WeeklyChart, WelcomeCard,
+    ChildrenOverview, ConfirmDialog, ConversationPanel, DollStatusCard, EmptyState, LessonBanner, LessonLauncher, LessonResult,
+    RecentSessions, Skeleton, StatCard, WeeklyChart, WelcomeCard,
   ],
   providers: [LiveLessonService],   // une instance par page : le polling s'arrête quand on quitte la page
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.html',
 })
 export class Dashboard implements OnInit {
+  protected readonly router = inject(Router);
   private readonly dollApi = inject(DollService);
   private readonly sessionsApi = inject(SessionsService);
   private readonly topicsApi = inject(TopicsService);
@@ -55,8 +62,18 @@ export class Dashboard implements OnInit {
   protected readonly topicsError = signal('');
 
   // Bloc « statistiques »
-  protected readonly sessions = signal<SessionSummary[]>([]);
-  protected readonly progress = signal<Progress[] | null>(null);
+  /** Données de chaque enfant ; tout le reste (KPIs, graphique, activité) en est déduit. */
+  private readonly perChild = signal<ChildData[]>([]);
+  protected readonly sessions = computed<SessionWithChild[]>(() =>
+    this.perChild()
+      .flatMap(d => d.sessions.map(s => ({ ...s, child_id: d.child.id, child_name: d.child.name })))
+      .sort((a, b) => b.started_at.localeCompare(a.started_at)));
+  /** Progression de tous les enfants, ou null si l'une d'elles n'a pas pu être lue. */
+  protected readonly progress = computed<Progress[] | null>(() => {
+    const all = this.perChild();
+    return all.length === 0 || all.some(d => d.progress === null) ? null : all.flatMap(d => d.progress as Progress[]);
+  });
+  protected readonly summaries = computed(() => this.perChild().map(d => childSummary(d.child, d.sessions)));
   protected readonly statsLoading = signal(false);
   protected readonly sessionsError = signal('');
   protected readonly progressError = signal('');
@@ -84,35 +101,36 @@ export class Dashboard implements OnInit {
       if (this.selected.children().length > 0) this.live.begin();
     });
 
-    // Statistiques : rechargées quand l'enfant change, quand une leçon se termine ou sur « Réessayer ».
+    // Statistiques de TOUS les enfants : rechargées quand la liste des enfants change, quand une leçon se termine
+    // ou sur « Réessayer ». Choisir un enfant dans l'en-tête ne recharge rien (le tableau de bord est global).
     // switchMap annule la requête précédente ; la progression passe par le cache du service.
     toObservable(computed(() => ({
-      id: this.selected.selectedChild()?.id ?? null,
+      children: this.selected.children(),
       finished: this.live.lessonsFinished(),
       retry: this.statsRetry(),
     })))
       .pipe(
-        switchMap(({ id }) => {
-          if (id === null) return of(null);
+        switchMap(({ children }) => {
+          if (children.length === 0) return of([] as ChildResult[]);
           this.statsLoading.set(true);
           this.sessionsError.set('');
           this.progressError.set('');
-          return forkJoin([
-            this.sessionsApi.list(id).pipe(
+          return forkJoin(children.map(child => forkJoin([
+            this.sessionsApi.list(child.id).pipe(
               map(data => ({ data, error: '' })),
               catchError(err => of({ data: [] as SessionSummary[], error: errorMessage(err) }))),
-            this.sessionsApi.progressCached(id).pipe(
+            this.sessionsApi.progressCached(child.id).pipe(
               map(data => ({ data: data as Progress[] | null, error: '' })),
               catchError(err => of({ data: null as Progress[] | null, error: errorMessage(err) }))),
-          ]).pipe(finalize(() => this.statsLoading.set(false)));
+          ]).pipe(map(([s, p]): ChildResult => ({ child, sessions: s.data, progress: p.data, sessionsError: s.error, progressError: p.error })))))
+            .pipe(finalize(() => this.statsLoading.set(false)));
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(result => {
-        this.sessions.set(result ? result[0].data : []);
-        this.progress.set(result ? result[1].data : null);
-        this.sessionsError.set(result ? result[0].error : '');
-        this.progressError.set(result ? result[1].error : '');
+      .subscribe(results => {
+        this.perChild.set(results.map(r => ({ child: r.child, sessions: r.sessions, progress: r.progress })));
+        this.sessionsError.set(results.find(r => r.sessionsError)?.sessionsError ?? '');
+        this.progressError.set(results.find(r => r.progressError)?.progressError ?? '');
       });
   }
 
@@ -126,6 +144,17 @@ export class Dashboard implements OnInit {
       next: list => this.topics.set(list),
       error: err => this.topicsError.set(errorMessage(err)),
     });
+  }
+
+  /** Carte d'un enfant : on ouvre sa progression détaillée (l'en-tête affiche alors cet enfant). */
+  protected openChild(id: number): void {
+    this.selected.select(id);
+    void this.router.navigateByUrl('/app/progression');
+  }
+
+  protected manageLessons(childId: number): void {
+    this.selected.select(childId);
+    void this.router.navigateByUrl('/app/lecons');
   }
 
   protected reloadStats(): void {

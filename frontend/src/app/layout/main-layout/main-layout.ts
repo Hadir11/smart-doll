@@ -29,14 +29,26 @@ export class MainLayout {
     this.router.events.pipe(
       filter(e => e instanceof NavigationEnd),
       startWith(null),
-      map(() => {
-        // On descend dans l'arbre d'état du Router (toujours complet), jusqu'à la page affichée.
-        // Attention : `ActivatedRoute.snapshot` peut être vide pendant la construction du layout.
-        let r = this.router.routerState.snapshot.root;
-        while (r.firstChild) r = r.firstChild;
-        return (r.data['title'] as string | undefined) ?? '';
-      }),
+      map(() => (this.pageData()['title'] as string | undefined) ?? ''),
     ),
     { initialValue: '' },
   );
+
+  /** Pages qui montrent UN enfant (data.perChild dans app.routes.ts) : seules à afficher le sélecteur d'enfant. */
+  protected readonly perChild = toSignal(
+    this.router.events.pipe(
+      filter(e => e instanceof NavigationEnd),
+      startWith(null),
+      map(() => this.pageData()['perChild'] === true),
+    ),
+    { initialValue: false },
+  );
+
+  private pageData(): Record<string, unknown> {
+    // On descend dans l'arbre d'état du Router (toujours complet), jusqu'à la page affichée.
+    // Attention : `ActivatedRoute.snapshot` peut être vide pendant la construction du layout.
+    let r = this.router.routerState.snapshot.root;
+    while (r.firstChild) r = r.firstChild;
+    return r.data;
+  }
 }

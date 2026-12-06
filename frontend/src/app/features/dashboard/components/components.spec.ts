@@ -6,8 +6,13 @@ import { StatusHighlight } from '../../../core/directives/status-highlight.direc
 import { LessonLauncher } from './lesson-launcher';
 
 const child: Child = { id: 1, parent_id: 1, name: 'Test', age: 6, doll_id: 'doll1' };
-const topic = (id: number, active: boolean): Topic => ({ id, parent_id: 1, title: `Leçon ${id}`, subject: null, content: 'c', active });
+const baya: Child = { id: 2, parent_id: 1, name: 'Baya', age: 4, doll_id: 'doll1' };
+const topic = (id: number, active: boolean, child_id = 1): Topic => ({ id, parent_id: 1, child_id, title: `Leçon ${id}`, subject: null, content: 'c', active });
 const status = (over: Partial<DollStatus> = {}): DollStatus => ({ online: true, last_seen: null, busy: false, session: null, ...over });
+
+/** Titres des cartes « leçon » du groupe « Leçons de … » (les cartes enfants sont dans un autre groupe). */
+const lessons = (el: HTMLElement) =>
+  [...el.querySelectorAll('[aria-label^="Leçons de"] [role=radio]')].map(b => b.textContent?.trim().split(/\s+/).slice(0, 2).join(' ') ?? '');
 
 describe('LessonLauncher', () => {
   function setup(inputs: Record<string, unknown>) {
@@ -22,8 +27,47 @@ describe('LessonLauncher', () => {
 
   it('propose uniquement les leçons actives', () => {
     const { el } = setup({ children: [child], topics: [topic(1, true), topic(2, false)], status: status() });
-    const options = [...el.querySelectorAll('#launch-topic option')].map(o => o.textContent?.trim());
-    expect(options).toEqual(['Leçon 1']);
+    expect(lessons(el)).toEqual(['Leçon 1']);
+  });
+
+  it('plusieurs enfants : aucun n’est choisi d’office, donc rien à démarrer', () => {
+    const { el, startBtn } = setup({ children: [child, baya], topics: [topic(1, true, 1)], status: status() });
+    expect(startBtn()?.disabled).toBe(true);
+    expect(el.textContent).toContain('Choisissez d’abord un enfant');
+    expect(lessons(el)).toEqual([]);
+  });
+
+  it('les leçons affichées sont toujours celles de l’enfant choisi, et le démarrage envoie le bon couple', () => {
+    const topics = [topic(1, true, 1), topic(2, true, 2), topic(3, true, 2)];
+    const { fixture, el, startBtn } = setup({ children: [child, baya], topics, status: status() });
+    const emitted: unknown[] = [];
+    fixture.componentInstance.started.subscribe(v => emitted.push(v));
+    const pickChild = (name: string) => {
+      ([...el.querySelectorAll<HTMLButtonElement>('[role=radio]')].find(b => b.textContent?.includes(name)) as HTMLButtonElement).click();
+      fixture.detectChanges();
+    };
+
+    pickChild('Baya');
+    expect(lessons(el)).toEqual(['Leçon 2', 'Leçon 3']);
+    pickChild('Test');                       // retour au 1er enfant : plus aucune leçon de Baya
+    expect(lessons(el)).toEqual(['Leçon 1']);
+    pickChild('Baya');
+    ([...el.querySelectorAll<HTMLButtonElement>('[aria-label="Leçons de Baya"] [role=radio]')][1]).click();
+    fixture.detectChanges();
+    startBtn()?.click();
+    expect(emitted).toEqual([{ childId: 2, topicId: 3 }]);
+  });
+
+  it('une leçon choisie pour un enfant n’est pas gardée quand on change d’enfant', () => {
+    const topics = [topic(1, true, 1), topic(2, true, 2)];
+    const { fixture, el, startBtn } = setup({ children: [child, baya], topics, status: status() });
+    const emitted: unknown[] = [];
+    fixture.componentInstance.started.subscribe(v => emitted.push(v));
+    const pick = (name: string) => { ([...el.querySelectorAll<HTMLButtonElement>('[role=radio]')].find(b => b.textContent?.includes(name)) as HTMLButtonElement).click(); fixture.detectChanges(); };
+    pick('Test'); pick('Leçon 1');
+    pick('Baya');
+    startBtn()?.click();
+    expect(emitted).toEqual([{ childId: 2, topicId: 2 }]);
   });
 
   it('active Démarrer quand la poupée est en ligne et libre, et émet child_id / topic_id', () => {

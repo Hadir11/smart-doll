@@ -40,10 +40,9 @@ describe('LessonBanner', () => {
 });
 
 describe('WelcomeCard', () => {
-  function text(s: DollStatus | null, childName = 'Test'): string {
+  function text(s: DollStatus | null): string {
     const fixture = TestBed.createComponent(WelcomeCard);
     fixture.componentRef.setInput('status', s);
-    fixture.componentRef.setInput('childName', childName);
     fixture.detectChanges();
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
   }
@@ -51,7 +50,7 @@ describe('WelcomeCard', () => {
   it('adapte le message à l’état réel de la poupée', () => {
     expect(text(status({ online: false }))).toContain('La poupée dort');
     expect(text(status({}))).toContain('La poupée est prête');
-    expect(text(status({}))).toContain('Choisissez une leçon pour Test');
+    expect(text(status({}))).toContain('Choisissez un enfant et une leçon');
     expect(text(status({ busy: true }))).toContain('La poupée est occupée');
     expect(text(status({ busy: true, session }))).toContain('Test apprend « Additions »');
   });

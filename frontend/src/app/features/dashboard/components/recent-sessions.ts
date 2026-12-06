@@ -6,7 +6,7 @@ import { PercentLabelPipe } from '../../../core/pipes/percent.pipe';
 import { TunisTimePipe } from '../../../core/pipes/tunis-time.pipe';
 import { sessionPercent } from '../../../core/utils/dashboard-stats';
 
-/** Les 4 dernières sessions de l'enfant, avec un lien vers le détail. */
+/** Les 4 dernières sessions (de tous les enfants : le nom de l'enfant s'affiche s'il est fourni), avec un lien vers le détail. */
 @Component({
   selector: 'app-recent-sessions',
   imports: [RouterLink, PercentLabelPipe, SlicePipe, TunisTimePipe],
@@ -26,7 +26,7 @@ import { sessionPercent } from '../../../core/utils/dashboard-stats';
               <a [routerLink]="['/app/historique', s.id]" class="flex min-h-11 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-primary-soft">
                 <span class="min-w-0 flex-1">
                   <span class="block truncate text-sm font-bold text-navy">{{ s.topic }}</span>
-                  <span class="block text-xs text-muted">{{ s.started_at | tunisTime }}</span>
+                  <span class="block text-xs text-muted">@if (s.child_name) { <strong class="font-bold text-ink">{{ s.child_name }}</strong> · }{{ s.started_at | tunisTime }}</span>
                 </span>
                 <span class="badge badge-soft">{{ percent(s) | percentLabel: '—' }}</span>
               </a>
@@ -38,6 +38,6 @@ import { sessionPercent } from '../../../core/utils/dashboard-stats';
   `,
 })
 export class RecentSessions {
-  readonly sessions = input.required<SessionSummary[]>();   // déjà triées : la plus récente en premier
+  readonly sessions = input.required<(SessionSummary & { child_name?: string })[]>();   // déjà triées : la plus récente en premier
   protected readonly percent = sessionPercent;
 }

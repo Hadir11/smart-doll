@@ -6,5 +6,7 @@
 
   <h1 class="min-w-0 flex-1 truncate text-xl font-extrabold text-navy md:text-2xl">{{ title() }}</h1>
 
-  <app-child-selector />
+  @if (showChildSelector()) {
+    <app-child-selector />
+  }
 </header>

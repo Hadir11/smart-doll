@@ -62,7 +62,8 @@
       "title": "Additions",
       "subject": "Math",
       "content": "Additions simples jusqu'à 20",
-      "active": true
+      "active": true,
+      "child_id": 1
     },
     {
       "id": 2,
@@ -70,7 +71,8 @@
       "title": "multiplication",
       "subject": "math",
       "content": "string",
-      "active": true
+      "active": true,
+      "child_id": 1
     },
     {
       "id": 3,
@@ -78,7 +80,8 @@
       "title": "Test",
       "subject": "math",
       "content": "Additions test",
-      "active": true
+      "active": true,
+      "child_id": 3
     },
     {
       "id": 4,
@@ -86,15 +89,35 @@
       "title": "Les additions",
       "subject": "math",
       "content": "1+1=2\n2+3=5",
-      "active": true
+      "active": true,
+      "child_id": 4
+    },
+    {
+      "id": 6,
+      "parent_id": 1,
+      "title": "Additions",
+      "subject": "Math",
+      "content": "Additions simples jusqu'à 20",
+      "active": true,
+      "child_id": 2
+    },
+    {
+      "id": 7,
+      "parent_id": 1,
+      "title": "multiplication",
+      "subject": "math",
+      "content": "string",
+      "active": true,
+      "child_id": 2
     },
     {
       "parent_id": 1,
-      "title": "histoire",
+      "child_id": 2,
+      "title": "abc",
       "subject": null,
-      "content": "histoire de tunisie",
+      "content": "abc",
       "active": true,
-      "id": 5
+      "id": 9
     }
   ],
   "sessions": [
@@ -143,7 +166,7 @@
     {
       "id": 7,
       "child_id": 2,
-      "topic_id": 2,
+      "topic_id": 7,
       "started_at": "2026-11-28T21:48:12.885716+00:00",
       "ended_at": "2026-11-28T21:50:22.119564+00:00"
     },
@@ -171,7 +194,7 @@
     {
       "id": 11,
       "child_id": 2,
-      "topic_id": 2,
+      "topic_id": 7,
       "started_at": "2026-11-29T18:57:42.345083+00:00",
       "ended_at": "2026-11-29T18:58:18.390336+00:00"
     },
@@ -192,7 +215,7 @@
     {
       "id": 14,
       "child_id": 2,
-      "topic_id": 2,
+      "topic_id": 7,
       "started_at": "2026-11-29T19:36:51.453756+00:00",
       "ended_at": "2026-11-29T19:37:59.6391+00:00"
     }
@@ -856,7 +879,7 @@
     {
       "id": 18,
       "session_id": 14,
-      "topic_id": 2,
+      "topic_id": 7,
       "question": "Bonjour Youssef ! Combien font deux fois trois ?",
       "child_answer": "Ça fait 6.",
       "is_correct": true,
@@ -866,7 +889,7 @@
     {
       "id": 19,
       "session_id": 14,
-      "topic_id": 2,
+      "topic_id": 7,
       "question": "Combien font quatre fois deux ?",
       "child_answer": "et neuf !",
       "is_correct": false,
@@ -876,7 +899,7 @@
     {
       "id": 20,
       "session_id": 14,
-      "topic_id": 2,
+      "topic_id": 7,
       "question": "Combien font trois fois quatre ?",
       "child_answer": "tout à l'heure",
       "is_correct": false,
@@ -1057,7 +1080,7 @@
     },
     {
       "child_id": 2,
-      "topic_id": 2,
+      "topic_id": 7,
       "level": 1,
       "updated_at": "2026-11-29T19:37:59.468338+00:00",
       "id": 2

@@ -32,6 +32,11 @@ class TopicIn(BaseModel):
     active: bool = True
 
 
+class TopicCreate(TopicIn):
+    """A lesson is created for ONE child (it is then only visible for that child)."""
+    child_id: int
+
+
 @router.post("/auth/register")
 def register(body: Credentials):
     if db.get_parent_by_email(body.email):
@@ -59,13 +64,17 @@ def add_child(body: ChildIn, pid: int = Depends(current_parent)):
 
 
 @router.get("/topics")
-def list_topics(pid: int = Depends(current_parent)):
-    return db.list_topics(pid)
+def list_topics(child_id: Optional[int] = None, pid: int = Depends(current_parent)):
+    """All the parent's lessons, or only those of one child with ?child_id=."""
+    if child_id is not None:
+        _own_child(child_id, pid)
+    return db.list_topics(pid, child_id)
 
 
 @router.post("/topics")
-def add_topic(body: TopicIn, pid: int = Depends(current_parent)):
-    return db.create_topic(pid, body.title, body.subject, body.content, body.active)
+def add_topic(body: TopicCreate, pid: int = Depends(current_parent)):
+    _own_child(body.child_id, pid)
+    return db.create_topic(pid, body.child_id, body.title, body.subject, body.content, body.active)
 
 
 @router.put("/topics/{topic_id}")

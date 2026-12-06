@@ -60,6 +60,19 @@ describe('Services HTTP', () => {
     del.flush({ detail: 'x' }, { status: 409, statusText: 'Conflict' });
   });
 
+  it('TopicsService.addForChildren : une leçon par enfant, avec son child_id', () => {
+    const s = TestBed.inject(TopicsService);
+    let result: unknown[] = [];
+    s.addForChildren({ title: 'Test', subject: null, content: 'c', active: true }, [1, 2]).subscribe(r => (result = r));
+    const first = ctrl.expectOne(`${api}/topics`);
+    expect(first.request.body.child_id).toBe(1);
+    first.flush({ id: 10, child_id: 1 });
+    const second = ctrl.expectOne(`${api}/topics`);   // la 2e requête part après la 1re
+    expect(second.request.body.child_id).toBe(2);
+    second.flush({ id: 11, child_id: 2 });
+    expect(result.length).toBe(2);
+  });
+
   it('DollService : start envoie child_id et topic_id sur doll1', () => {
     const s = TestBed.inject(DollService);
     s.start(1, 2).subscribe();

@@ -49,9 +49,6 @@ import { DollMood, DollFace } from '../../../shared/ui/doll-face/doll-face';
 })
 export class WelcomeCard {
   readonly status = input<DollStatus | null>(null);
-  /** Prénom de l'enfant choisi (vient de /children). */
-  readonly childName = input('');
-
   protected readonly mood = computed<DollMood>(() => {
     const s = this.status();
     if (!s || !s.online) return 'sleep';
@@ -69,11 +66,10 @@ export class WelcomeCard {
 
   protected readonly message = computed(() => {
     const s = this.status();
-    const name = this.childName();
     if (!s) return 'Je vérifie si la poupée est réveillée…';
     if (!s.online) return 'Elle est hors ligne pour le moment. Allumez-la pour lancer une leçon.';
     if (s.session) return `${s.session.child_name} apprend « ${s.session.topic_title} » avec la poupée.`;
     if (s.busy) return 'Elle termine ce qu’elle faisait, encore quelques secondes.';
-    return name ? `Choisissez une leçon pour ${name} et appuyez sur Démarrer.` : 'Choisissez une leçon et appuyez sur Démarrer.';
+    return 'Choisissez un enfant et une leçon, puis appuyez sur Démarrer.';
   });
 }

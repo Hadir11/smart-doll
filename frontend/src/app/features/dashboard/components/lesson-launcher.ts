@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { Child, DollStatus, Topic } from '../../../core/models/api.models';
+import { ChildPicker } from '../../../shared/ui/child-picker/child-picker';
 import { Icon } from '../../../shared/ui/icon/icon';
 
 export interface StartRequest {
@@ -9,12 +9,14 @@ export interface StartRequest {
 }
 
 /**
- * Démarrer ou arrêter une leçon. Seules les leçons ACTIVES sont proposées.
+ * Démarrer ou arrêter une leçon, en deux étapes : 1) l'enfant, 2) une de SES leçons actives.
+ * C'est le seul endroit du tableau de bord où l'on choisit un enfant : la liste des leçons en découle,
+ * il n'y a donc jamais deux « enfants courants » qui se contredisent.
  * Le bouton Démarrer est désactivé si la poupée est hors ligne, déjà en leçon, ou en cours de démarrage.
  */
 @Component({
   selector: 'app-lesson-launcher',
-  imports: [RouterLink, Icon],
+  imports: [ChildPicker, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="card" aria-label="Démarrer une leçon">
@@ -26,22 +28,39 @@ export interface StartRequest {
           <button type="button" (click)="retry.emit()" class="ml-1 min-h-11 font-bold underline">Réessayer</button>
         </p>
       } @else if (children().length === 0) {
-        <p class="page-intro">Aucun enfant enregistré. <a routerLink="/app/enfants" class="font-bold text-primary underline">Ajouter un enfant</a></p>
-      } @else if (activeTopics().length === 0) {
-        <p class="page-intro">Aucune leçon active. <a routerLink="/app/lecons" class="font-bold text-primary underline">Créer ou activer une leçon</a></p>
+        <p class="page-intro">Aucun enfant enregistré. <button type="button" (click)="manageChildren.emit()" class="font-bold text-primary underline">Ajouter un enfant</button></p>
       } @else {
-        <div class="grid gap-3 sm:grid-cols-2">
+        <div class="space-y-4">
           <div>
-            <label class="field-label" for="launch-child">Enfant</label>
-            <select id="launch-child" class="field-input" [value]="childId() ?? ''" (change)="chosenChild.set(+$any($event.target).value)">
-              @for (c of children(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
-            </select>
+            <span class="field-label">1. Pour quel enfant ?</span>
+            <app-child-picker [children]="children()" [selected]="picked()" (selectedChange)="chosenChild.set($event[0] ?? null)"
+                              label="Enfant qui va faire la leçon" />
           </div>
+
           <div>
-            <label class="field-label" for="launch-topic">Leçon</label>
-            <select id="launch-topic" class="field-input" [value]="topicId() ?? ''" (change)="chosenTopic.set(+$any($event.target).value)">
-              @for (t of activeTopics(); track t.id) { <option [value]="t.id">{{ t.title }}</option> }
-            </select>
+            <span class="field-label">2. Quelle leçon ?</span>
+            @if (child(); as c) {
+              @if (activeTopics().length === 0) {
+                <p class="page-intro">
+                  Aucune leçon active pour {{ c.name }}.
+                  <button type="button" (click)="manageLessons.emit(c.id)" class="font-bold text-primary underline">Créer ou activer une leçon</button>
+                </p>
+              } @else {
+                <div role="radiogroup" [attr.aria-label]="'Leçons de ' + c.name" class="grid gap-2 sm:grid-cols-2">
+                  @for (t of activeTopics(); track t.id) {
+                    <button type="button" role="radio" [attr.aria-checked]="t.id === topicId()" (click)="chosenTopic.set(t.id)"
+                            class="flex min-h-14 flex-col items-start rounded-card border-2 px-3 py-2 text-left transition-colors hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary"
+                            [class.border-primary]="t.id === topicId()" [class.bg-primary-soft]="t.id === topicId()"
+                            [class.border-line]="t.id !== topicId()">
+                      <span class="text-sm font-extrabold text-navy">{{ t.title }}</span>
+                      @if (t.subject) { <span class="text-xs capitalize text-muted">{{ t.subject }}</span> }
+                    </button>
+                  }
+                </div>
+              }
+            } @else {
+              <p class="page-intro">Choisissez d’abord un enfant.</p>
+            }
           </div>
         </div>
 
@@ -69,9 +88,9 @@ export interface StartRequest {
 })
 export class LessonLauncher {
   readonly children = input.required<Child[]>();
+  /** Toutes les leçons du parent : chacune porte son child_id, on filtre ici. */
   readonly topics = input.required<Topic[]>();
   readonly status = input<DollStatus | null>(null);
-  readonly defaultChildId = input<number | null>(null);
   readonly starting = input(false);
   readonly stopping = input(false);
   /** Erreur de chargement des leçons (avec bouton « Réessayer »). */
@@ -82,16 +101,29 @@ export class LessonLauncher {
 
   readonly started = output<StartRequest>();
   readonly stopped = output<void>();
+  /** Demande d'aller gérer les leçons d'un enfant / ajouter un enfant (la page décide de la navigation). */
+  readonly manageLessons = output<number>();
+  readonly manageChildren = output<void>();
 
   protected readonly chosenChild = signal<number | null>(null);
   protected readonly chosenTopic = signal<number | null>(null);
 
-  protected readonly activeTopics = computed(() => this.topics().filter(t => t.active));
+  /** L'enfant est choisi explicitement ; s'il n'y en a qu'un, il est pris d'office. */
   protected readonly childId = computed(() => {
     const ids = this.children().map(c => c.id);
-    const wanted = this.chosenChild() ?? this.defaultChildId();
-    return wanted !== null && ids.includes(wanted) ? wanted : (ids[0] ?? null);
+    const wanted = this.chosenChild();
+    if (wanted !== null && ids.includes(wanted)) return wanted;
+    return ids.length === 1 ? ids[0] : null;
   });
+  protected readonly child = computed(() => this.children().find(c => c.id === this.childId()) ?? null);
+  protected readonly picked = computed(() => (this.childId() === null ? [] : [this.childId() as number]));
+
+  /** Leçons actives de l'enfant choisi UNIQUEMENT. */
+  protected readonly activeTopics = computed(() => {
+    const id = this.childId();
+    return id === null ? [] : this.topics().filter(t => t.active && t.child_id === id);
+  });
+  /** La leçon choisie si elle appartient bien à cet enfant, sinon la première de sa liste. */
   protected readonly topicId = computed(() => {
     const ids = this.activeTopics().map(t => t.id);
     const wanted = this.chosenTopic();

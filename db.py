@@ -124,21 +124,30 @@ def doll_owned_by(doll_id, parent_id):
 
 
 # ---------- topics ----------
-def list_topics(parent_id):
-    return find("topics", _sort="id", parent_id=parent_id)
+def list_topics(parent_id, child_id=None):
+    """Lessons of a parent. Each lesson belongs to ONE child; pass child_id to get only that child's."""
+    filters = {"parent_id": parent_id}
+    if child_id is not None:
+        filters["child_id"] = child_id
+    return find("topics", _sort="id", **filters)
 
 
 def get_topic(topic_id):
     return get("topics", topic_id)
 
 
-def get_active_topic(topic_id, parent_id):
+def get_active_topic(topic_id, parent_id, child_id=None):
+    """Active lesson owned by the parent (and, if child_id is given, assigned to that child)."""
     t = get("topics", topic_id)
-    return t if t and t["parent_id"] == parent_id and t["active"] else None
+    if not t or t["parent_id"] != parent_id or not t["active"]:
+        return None
+    if child_id is not None and t.get("child_id") != child_id:
+        return None
+    return t
 
 
-def create_topic(parent_id, title, subject, content, active):
-    return insert("topics", parent_id=parent_id, title=title, subject=subject,
+def create_topic(parent_id, child_id, title, subject, content, active):
+    return insert("topics", parent_id=parent_id, child_id=child_id, title=title, subject=subject,
                   content=content, active=active)
 
 
@@ -228,7 +237,7 @@ def child_progress(child_id, parent_id):
     attempts = [a for a in find("attempts") if a["session_id"] in session_ids]
     levels = {p["topic_id"]: p["level"] for p in find("progress", child_id=child_id)}
     rows = []
-    for t in find("topics", parent_id=parent_id, _sort="id"):
+    for t in find("topics", parent_id=parent_id, child_id=child_id, _sort="id"):
         mine = [a for a in attempts if a["topic_id"] == t["id"]]
         rows.append({"topic_id": t["id"], "title": t["title"], "total": len(mine),
                      "correct": sum(1 for a in mine if a["is_correct"]),

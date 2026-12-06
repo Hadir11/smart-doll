@@ -3,7 +3,7 @@ import { Progress, SessionSummary } from '../models/api.models';
 import { TunisTimePipe } from '../pipes/tunis-time.pipe';
 import { PercentLabelPipe } from '../pipes/percent.pipe';
 import { errorMessage } from './api-error';
-import { computeStats, sessionsPerWeek } from './dashboard-stats';
+import { childSummary, computeStats, sessionsPerWeek } from './dashboard-stats';
 
 const session = (id: number, started_at: string, questions: number, correct: number): SessionSummary =>
   ({ id, started_at, ended_at: null, topic: 'Test', questions, correct });
@@ -54,5 +54,22 @@ describe('pipes', () => {
     const pipe = new PercentLabelPipe();
     expect(pipe.transform(80)).toBe('80 %');
     expect(pipe.transform(null)).toBe('Pas encore pratiqué');
+  });
+});
+
+describe('childSummary', () => {
+  const s = (id: number, started_at: string, questions: number, correct: number): SessionSummary =>
+    ({ id, started_at, ended_at: null, topic: 'T', questions, correct });
+
+  it('résume les sessions d’un enfant : totaux, taux et dernière leçon', () => {
+    const r = childSummary({ id: 2, name: 'Baya', age: 4 }, [s(1, '2026-11-01T10:00:00Z', 4, 3), s(2, '2026-11-05T10:00:00Z', 6, 3)]);
+    expect(r).toEqual({ childId: 2, name: 'Baya', age: 4, sessions: 2, questions: 10, correct: 6, rate: 60, lastAt: '2026-11-05T10:00:00Z' });
+  });
+
+  it('enfant sans session : pas de taux ni de date', () => {
+    const r = childSummary({ id: 3, name: 'Lina', age: null }, []);
+    expect(r.sessions).toBe(0);
+    expect(r.rate).toBeNull();
+    expect(r.lastAt).toBeNull();
   });
 });

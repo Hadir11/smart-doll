@@ -17,12 +17,14 @@ export interface ChildInput {
 export interface Topic {
   id: number;
   parent_id: number;
+  child_id: number;   // une leçon appartient à UN enfant
   title: string;
   subject: string | null;
   content: string | null;
   active: boolean;
 }
 export interface TopicInput {
+  child_id?: number;  // obligatoire à la création ; ignoré à la modification (la leçon reste à son enfant)
   title: string;
   subject: string | null;
   content: string;

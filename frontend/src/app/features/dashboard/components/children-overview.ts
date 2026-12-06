@@ -1,0 +1,51 @@
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TunisTimePipe } from '../../../core/pipes/tunis-time.pipe';
+import { ChildSummary } from '../../../core/utils/dashboard-stats';
+import { Avatar } from '../../../shared/ui/avatar/avatar';
+
+/**
+ * « Mes enfants » : une carte par enfant (sessions, réussite, dernière leçon).
+ * Un clic ouvre la progression détaillée de cet enfant (la page choisit l'enfant, pas ce composant).
+ */
+@Component({
+  selector: 'app-children-overview',
+  imports: [Avatar, TunisTimePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <section aria-label="Mes enfants">
+      <h3 class="card-title mb-3">Mes enfants</h3>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        @for (c of children(); track c.childId) {
+          <button type="button" (click)="opened.emit(c.childId)"
+                  class="card card-hover flex flex-col gap-3 !p-4 text-left focus-visible:outline-2 focus-visible:outline-primary"
+                  [attr.aria-label]="'Voir la progression de ' + c.name">
+            <span class="flex items-center gap-3">
+              <app-avatar [name]="c.name" [size]="44" />
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-base font-extrabold text-navy">{{ c.name }}</span>
+                <span class="block text-xs text-muted">{{ c.age === null ? 'âge non précisé' : c.age + ' ans' }}</span>
+              </span>
+              <span class="badge badge-soft">{{ c.rate === null ? '—' : c.rate + ' %' }}</span>
+            </span>
+
+            <span class="block h-2 overflow-hidden rounded-full bg-line" role="img"
+                  [attr.aria-label]="c.rate === null ? 'Pas encore de réponses' : 'Réussite : ' + c.rate + ' %'">
+              <span class="block h-full rounded-full bg-accent" [style.width.%]="c.rate ?? 0"></span>
+            </span>
+
+            <span class="flex items-center justify-between gap-2 text-xs text-muted">
+              <span>{{ c.sessions }} session{{ c.sessions > 1 ? 's' : '' }} · {{ c.correct }}/{{ c.questions }} bonnes réponses</span>
+            </span>
+            <span class="text-xs text-muted">
+              {{ c.lastAt ? 'Dernière leçon : ' : 'Aucune leçon pour le moment' }}{{ c.lastAt ? (c.lastAt | tunisTime) : '' }}
+            </span>
+          </button>
+        }
+      </div>
+    </section>
+  `,
+})
+export class ChildrenOverview {
+  readonly children = input.required<ChildSummary[]>();
+  readonly opened = output<number>();
+}
