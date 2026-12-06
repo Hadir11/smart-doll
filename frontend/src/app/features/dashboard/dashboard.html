@@ -26,6 +26,24 @@
         (manageLessons)="manageLessons($event)" (manageChildren)="router.navigateByUrl('/app/enfants')" />
     </div>
 
+    <!-- Leçon en direct / résultat : juste sous la ligne « accueil + Démarrer une leçon » -->
+    @if (live.status()?.session; as session) {
+      <section aria-label="Leçon en direct" class="space-y-3">
+        <app-lesson-banner [session]="session" [attempts]="live.live()?.attempts ?? []" />
+        @if (live.live(); as detail) {
+          <app-conversation-panel [detail]="detail" [thinking]="!!live.status()?.busy" />
+        } @else {
+          <app-skeleton [count]="1" [height]="160" />
+        }
+      </section>
+    } @else if (live.starting()) {
+      <p class="card page-intro" role="status">La poupée prépare la leçon…</p>
+    }
+
+    @if (live.result(); as result) {
+      <app-lesson-result [detail]="result" (closed)="live.clearResult()" />
+    }
+
     <!-- Vue d'ensemble : indicateurs de TOUS les enfants -->
     <section class="space-y-4" aria-label="Vue d'ensemble">
       <h2 class="card-title">Vue d’ensemble · {{ selected.children().length > 1 ? 'tous les enfants' : selected.children()[0]?.name }}</h2>
@@ -63,23 +81,6 @@
     </section>
 
     <app-children-overview [children]="summaries()" (opened)="openChild($event)" />
-
-    @if (live.status()?.session; as session) {
-      <section aria-label="Leçon en direct" class="space-y-3">
-        <app-lesson-banner [session]="session" [attempts]="live.live()?.attempts ?? []" />
-        @if (live.live(); as detail) {
-          <app-conversation-panel [detail]="detail" [thinking]="!!live.status()?.busy" />
-        } @else {
-          <app-skeleton [count]="1" [height]="160" />
-        }
-      </section>
-    } @else if (live.starting()) {
-      <p class="card page-intro" role="status">La poupée prépare la leçon…</p>
-    }
-
-    @if (live.result(); as result) {
-      <app-lesson-result [detail]="result" (closed)="live.clearResult()" />
-    }
 
     @if (sessions().length > 0) {
       <div class="grid items-stretch gap-4 lg:grid-cols-2">
