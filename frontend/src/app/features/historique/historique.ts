@@ -7,13 +7,15 @@ import { SelectedChildService } from '../../core/services/selected-child.service
 import { SessionsService } from '../../core/services/sessions.service';
 import { sessionPercent } from '../../core/utils/dashboard-stats';
 import { errorMessage } from '../../core/utils/api-error';
+import { paginate } from '../../core/utils/paginate';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { Pagination } from '../../shared/ui/pagination/pagination';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 
 /** Historique : sessions de l'enfant choisi (sélecteur dans l'en-tête), la plus récente en premier. */
 @Component({
   selector: 'app-historique',
-  imports: [EmptyState, PercentLabelPipe, RouterLink, Skeleton, TunisTimePipe],
+  imports: [EmptyState, Pagination, PercentLabelPipe, RouterLink, Skeleton, TunisTimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto max-w-4xl space-y-4">
@@ -30,7 +32,7 @@ import { Skeleton } from '../../shared/ui/skeleton/skeleton';
       } @else {
         <h2 class="card-title">Sessions de {{ selected.selectedChild()?.name }}</h2>
         <ul class="space-y-2">
-          @for (s of sessions(); track s.id) {
+          @for (s of pageSessions(); track s.id) {
             <li>
               <a [routerLink]="['/app/historique', s.id]"
                  class="card flex items-center gap-3 !p-4 transition-colors hover:bg-primary-soft">
@@ -49,6 +51,7 @@ import { Skeleton } from '../../shared/ui/skeleton/skeleton';
             </li>
           }
         </ul>
+        <app-pagination [total]="sessions().length" [pageSize]="pageSize" [(page)]="page" />
       }
     </div>
   `,
@@ -58,6 +61,9 @@ export class Historique {
   protected readonly selected = inject(SelectedChildService);
 
   protected readonly sessions = signal<SessionSummary[]>([]);
+  protected readonly pageSize = 5;
+  protected readonly page = signal(1);
+  protected readonly pageSessions = computed(() => paginate(this.sessions(), this.page(), this.pageSize));
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly percent = sessionPercent;
@@ -71,6 +77,7 @@ export class Historique {
         this.sessions.set([]);
         return;
       }
+      this.page.set(1);   // nouvel enfant : on repart de la première page
       this.loading.set(true);
       this.error.set('');
       const sub = this.api.list(id).subscribe({

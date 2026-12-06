@@ -32,7 +32,9 @@
         <label class="field-label" for="p1">Mot de passe</label>
         <input id="p1" type="password" formControlName="password" placeholder="••••••••" class="field-input" />
         @if (form.controls.password.touched && form.controls.password.invalid) {
-          <p class="field-error">Le mot de passe est obligatoire.</p>
+          <p class="field-error">
+            {{ form.controls.password.hasError('minlength') ? 'Le mot de passe doit contenir au moins 6 caractères.' : 'Le mot de passe est obligatoire.' }}
+          </p>
         }
       </div>
 

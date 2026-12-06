@@ -18,9 +18,7 @@ export function notBlank(control: AbstractControl): ValidationErrors | null {
   imports: [ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <form [formGroup]="form" (ngSubmit)="submit()" class="card space-y-4">
-      <h2 class="card-title">{{ child() ? 'Modifier l’enfant' : 'Ajouter un enfant' }}</h2>
-
+    <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
       <div>
         <label class="field-label" for="child-name">Prénom (ou surnom) que la poupée utilisera</label>
         <input id="child-name" formControlName="name" maxlength="40" class="field-input" placeholder="Lina" />

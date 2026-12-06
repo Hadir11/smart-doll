@@ -1,12 +1,16 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { NgClass, TitleCasePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 import { Topic, TopicInput } from '../../core/models/api.models';
 import { ToastService } from '../../core/services/toast.service';
 import { TopicsService } from '../../core/services/topics.service';
 import { errorMessage } from '../../core/utils/api-error';
+import { pageCount, paginate } from '../../core/utils/paginate';
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog/confirm-dialog';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { Modal } from '../../shared/ui/modal/modal';
+import { Pagination } from '../../shared/ui/pagination/pagination';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { Icon } from '../../shared/ui/icon/icon';
 import { TopicForm } from './topic-form';
@@ -14,22 +18,16 @@ import { TopicForm } from './topic-form';
 /** Page Leçons : liste, ajout, modification, activation/désactivation et suppression (refusée si historique). */
 @Component({
   selector: 'app-lecons',
-  imports: [ConfirmDialog, EmptyState, Icon, Skeleton, TopicForm],
+  imports: [ConfirmDialog, EmptyState, Icon, Modal, NgClass, Pagination, Skeleton, TitleCasePipe, TopicForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto max-w-3xl space-y-5">
       <div class="flex items-center justify-between gap-3">
         <p class="page-intro">Les leçons que la poupée peut enseigner.</p>
-        @if (!formOpen()) {
-          <button type="button" (click)="openNew()" class="btn btn-fill">
-            <app-icon name="plus" [size]="16" /> Ajouter une leçon
-          </button>
-        }
+        <button type="button" (click)="openNew()" class="btn btn-fill">
+          <app-icon name="plus" [size]="16" /> Ajouter une leçon
+        </button>
       </div>
-
-      @if (formOpen()) {
-        <app-topic-form [topic]="editing()" [saving]="saving()" [error]="formError()" (saved)="save($event)" (cancelled)="close()" />
-      }
 
       @if (notice(); as n) {
         <div class="alert-warn flex flex-wrap items-center gap-3" role="alert">
@@ -48,21 +46,21 @@ import { TopicForm } from './topic-form';
           {{ error() }}
           <button type="button" (click)="load()" class="ml-2 font-bold underline">Réessayer</button>
         </div>
-      } @else if (topics().length === 0 && !formOpen()) {
+      } @else if (topics().length === 0) {
         <app-empty-state title="Aucune leçon pour le moment"
           message="Créez une leçon : la poupée s’en servira pour poser des questions."
           actionLabel="Créer une leçon" (action)="openNew()" />
       } @else {
         <ul class="space-y-3">
-          @for (t of topics(); track t.id) {
+          @for (t of pageTopics(); track t.id) {
             <li class="card card-hover !p-4">
               <div class="flex items-start gap-3">
                 <div class="min-w-0 flex-1">
                   <p class="text-lg font-extrabold text-navy">{{ t.title }}</p>
-                  @if (t.subject) { <span class="badge badge-soft mt-1">{{ t.subject }}</span> }
+                  @if (t.subject) { <span class="badge badge-soft mt-1">{{ t.subject | titlecase }}</span> }
                   <p class="mt-1 line-clamp-2 text-sm text-muted">{{ t.content }}</p>
                 </div>
-                <span class="badge shrink-0" [class]="t.active ? 'badge-ok' : 'bg-line/60 text-muted'">
+                <span class="badge shrink-0" [ngClass]="t.active ? 'badge-ok' : 'bg-line/60 text-muted'">
                   {{ t.active ? 'Active' : 'Inactive' }}
                 </span>
               </div>
@@ -76,8 +74,15 @@ import { TopicForm } from './topic-form';
             </li>
           }
         </ul>
+        <app-pagination [total]="topics().length" [pageSize]="pageSize" [(page)]="page" />
       }
     </div>
+
+    @if (formOpen()) {
+      <app-modal [title]="editing() ? 'Modifier la leçon' : 'Ajouter une leçon'" (closed)="close()">
+        <app-topic-form [topic]="editing()" [saving]="saving()" [error]="formError()" (saved)="save($event)" (cancelled)="close()" />
+      </app-modal>
+    }
 
     @if (toDelete(); as t) {
       <app-confirm-dialog title="Supprimer la leçon ?" [message]="'« ' + t.title + ' » sera supprimée définitivement.'"
@@ -90,6 +95,9 @@ export class Lecons implements OnInit {
   private readonly toast = inject(ToastService);
 
   protected readonly topics = signal<Topic[]>([]);
+  protected readonly pageSize = 5;
+  protected readonly page = signal(1);
+  protected readonly pageTopics = computed(() => paginate(this.topics(), this.page(), this.pageSize));
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly formOpen = signal(false);
@@ -138,6 +146,7 @@ export class Lecons implements OnInit {
     request.pipe(finalize(() => this.saving.set(false))).subscribe({
       next: saved => {
         this.replace(saved);
+        if (!current) this.page.set(pageCount(this.topics().length, this.pageSize));   // montre la leçon ajoutée (fin de liste)
         this.toast.show(current ? 'Leçon modifiée.' : 'Leçon ajoutée.');
         this.close();
       },

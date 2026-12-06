@@ -1,3 +1,4 @@
+import { NgStyle } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 
 // Couleurs de la charte (variables CSS de styles.css), choisies selon le nom
@@ -9,10 +10,11 @@ const TONES = ['var(--color-primary)', 'var(--color-accent)', 'var(--color-prima
  */
 @Component({
   selector: 'app-avatar',
+  imports: [NgStyle],
   template: `
     <span class="inline-flex shrink-0 items-center justify-center rounded-full font-extrabold text-white select-none"
-          [style.width.px]="size()" [style.height.px]="size()" [style.font-size.px]="size() * 0.42"
-          [style.background-color]="color()" aria-hidden="true">
+          [ngStyle]="{ 'width.px': size(), 'height.px': size(), 'font-size.px': size() * 0.42, 'background-color': color() }"
+          aria-hidden="true">
       {{ initial() }}
     </span>
   `,

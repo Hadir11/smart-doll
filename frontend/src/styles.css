@@ -77,6 +77,13 @@
   .card-title { @apply text-lg font-extrabold text-navy; }
   .page-intro { @apply text-sm text-muted; }
 
+  /* ----- Pagination ----- */
+  .page-btn {
+    @apply inline-flex h-11 min-w-11 items-center justify-center rounded-full border-2 border-line bg-white px-3
+           text-sm font-bold text-navy transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .page-btn-active { @apply border-primary bg-primary text-white hover:bg-primary-dark; }
+
   /* ----- Pastilles ----- */
   .badge { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold; }
   .badge-ok { @apply bg-success/15 text-success-ink; }
@@ -91,6 +98,12 @@
   /* ----- Chargement (squelette) ----- */
   .skeleton { @apply animate-pulse rounded-2xl bg-line/60; }
 }
+
+/* Fenêtre modale : fond qui s'estompe, panneau qui monte légèrement */
+@keyframes modal-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modal-rise { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+.modal-backdrop { animation: modal-fade 0.15s ease-out; }
+.modal-panel { animation: modal-rise 0.2s ease-out; }
 
 /* Apparition douce des bulles de conversation */
 @keyframes bubble-in {

@@ -12,9 +12,7 @@ export const SUBJECT_SUGGESTIONS = ['math', 'lecture', 'sciences'];
   imports: [ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <form [formGroup]="form" (ngSubmit)="submit()" class="card space-y-4">
-      <h2 class="card-title">{{ topic() ? 'Modifier la leçon' : 'Ajouter une leçon' }}</h2>
-
+    <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
       <div>
         <label class="field-label" for="topic-title">Titre</label>
         <input id="topic-title" formControlName="title" class="field-input" placeholder="Les additions" />
