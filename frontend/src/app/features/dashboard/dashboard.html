@@ -13,9 +13,18 @@
       message="Dès qu’un enfant est enregistré, vous pourrez créer des leçons et les lancer avec la poupée."
       actionLabel="Ajouter un enfant" actionLink="/app/enfants" />
   } @else {
-    <app-welcome-card [status]="live.status()" />
+    <!-- Carte d'accueil + choix de l'enfant / de la leçon / Démarrer côte à côte (empilés sur petit écran) -->
+    <div class="grid items-stretch gap-5 lg:grid-cols-2">
+      <app-welcome-card [status]="live.status()" [error]="live.statusError()" (retry)="live.refresh()" />
 
-    <app-doll-status-card [status]="live.status()" [error]="live.statusError()" (retry)="live.refresh()" />
+      <app-lesson-launcher
+        [children]="selected.children()" [topics]="topics()" [status]="live.status()"
+        [starting]="submitting() || live.starting()" [stopping]="stopping()"
+        [topicsError]="topicsError()" (retry)="loadTopics()"
+        [error]="startError()" [errorStatus]="startErrorStatus()"
+        (started)="start($event)" (stopped)="confirmStop.set(true)"
+        (manageLessons)="manageLessons($event)" (manageChildren)="router.navigateByUrl('/app/enfants')" />
+    </div>
 
     <!-- Vue d'ensemble : indicateurs de TOUS les enfants -->
     <section class="space-y-4" aria-label="Vue d'ensemble">
@@ -55,14 +64,6 @@
 
     <app-children-overview [children]="summaries()" (opened)="openChild($event)" />
 
-    <app-lesson-launcher
-      [children]="selected.children()" [topics]="topics()" [status]="live.status()"
-      [starting]="submitting() || live.starting()" [stopping]="stopping()"
-      [topicsError]="topicsError()" (retry)="loadTopics()"
-      [error]="startError()" [errorStatus]="startErrorStatus()"
-      (started)="start($event)" (stopped)="confirmStop.set(true)"
-      (manageLessons)="manageLessons($event)" (manageChildren)="router.navigateByUrl('/app/enfants')" />
-
     @if (live.status()?.session; as session) {
       <section aria-label="Leçon en direct" class="space-y-3">
         <app-lesson-banner [session]="session" [attempts]="live.live()?.attempts ?? []" />
@@ -81,7 +82,7 @@
     }
 
     @if (sessions().length > 0) {
-      <div class="grid gap-4 lg:grid-cols-2">
+      <div class="grid items-stretch gap-4 lg:grid-cols-2">
         <app-weekly-chart [sessions]="sessions()" />
         <app-recent-sessions [sessions]="sessions()" />
       </div>

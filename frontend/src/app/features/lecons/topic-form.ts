@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Child, Topic, TopicInput } from '../../core/models/api.models';
 import { Avatar } from '../../shared/ui/avatar/avatar';
 import { ChildPicker } from '../../shared/ui/child-picker/child-picker';
+import { FieldError } from '../../shared/ui/field-error/field-error';
 import { notBlank } from '../enfants/child-form';
 
 /** Ce que le formulaire envoie : le contenu de la leçon et les enfants concernés (un seul à la modification). */
@@ -17,22 +18,24 @@ export const SUBJECT_SUGGESTIONS = ['math', 'lecture', 'sciences'];
 /** Formulaire d'une leçon : titre, matière (texte libre avec suggestions), contenu et état actif. */
 @Component({
   selector: 'app-topic-form',
-  imports: [ReactiveFormsModule, Avatar, ChildPicker],
+  imports: [ReactiveFormsModule, Avatar, ChildPicker, FieldError],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
+      <p class="text-xs text-muted"><span class="req" aria-hidden="true">*</span> Champ obligatoire</p>
+
       <!-- Enfant concerné : cartes à la création, simple rappel à la modification (l'historique reste lié à l'enfant) -->
       <div>
-        <span class="field-label">Pour quel(s) enfant(s) ?</span>
+        <span class="field-label">Pour quel(s) enfant(s) ?@if (!topic()) { <span class="req" aria-hidden="true">*</span> }</span>
         @if (topic(); as t) {
           @if (owner(); as o) {
             <p class="flex min-h-11 items-center gap-2 rounded-2xl bg-primary-soft px-3 py-2 text-sm font-bold text-navy">
-              <app-avatar [name]="o.name" [size]="28" /> {{ o.name }}
+              <app-avatar [name]="o.name" [childId]="o.id" [size]="28" /> {{ o.name }}
             </p>
           }
         } @else {
           <app-child-picker [children]="children()" [multiple]="true" [(selected)]="childIds" label="Enfants concernés par la leçon" />
-          @if (childMissing()) { <p class="field-error">Choisissez au moins un enfant.</p> }
+          @if (childMissing()) { <p class="field-error" role="alert">Choisissez au moins un enfant.</p> }
           @else if (childIds().length > 1) {
             <p class="mt-2 text-xs text-muted">Une leçon sera créée pour chacun des {{ childIds().length }} enfants. Leur progression restera séparée.</p>
           }
@@ -40,11 +43,10 @@ export const SUBJECT_SUGGESTIONS = ['math', 'lecture', 'sciences'];
       </div>
 
       <div>
-        <label class="field-label" for="topic-title">Titre</label>
-        <input id="topic-title" formControlName="title" class="field-input" placeholder="Les additions" />
-        @if (form.controls.title.touched && form.controls.title.invalid) {
-          <p class="field-error">Le titre est obligatoire.</p>
-        }
+        <label class="field-label" for="topic-title">Titre <span class="req" aria-hidden="true">*</span></label>
+        <input id="topic-title" formControlName="title" class="field-input" placeholder="Les additions" aria-required="true" />
+        <app-field-error [control]="form.controls.title" [show]="submitted()"
+          [messages]="{ required: 'Le titre est obligatoire.', blank: 'Le titre est obligatoire.' }" />
       </div>
 
       <div>
@@ -56,12 +58,11 @@ export const SUBJECT_SUGGESTIONS = ['math', 'lecture', 'sciences'];
       </div>
 
       <div>
-        <label class="field-label" for="topic-content">Contenu de la leçon (ce que la poupée doit enseigner)</label>
-        <textarea id="topic-content" formControlName="content" rows="5" class="field-input h-auto py-2.5"
+        <label class="field-label" for="topic-content">Contenu de la leçon (ce que la poupée doit enseigner) <span class="req" aria-hidden="true">*</span></label>
+        <textarea id="topic-content" formControlName="content" rows="5" class="field-input h-auto py-2.5" aria-required="true"
                   placeholder="Additions simples avec des nombres de 1 à 10…"></textarea>
-        @if (form.controls.content.touched && form.controls.content.invalid) {
-          <p class="field-error">Le contenu est obligatoire.</p>
-        }
+        <app-field-error [control]="form.controls.content" [show]="submitted()"
+          [messages]="{ required: 'Le contenu est obligatoire.', blank: 'Le contenu est obligatoire.' }" />
       </div>
 
       <label class="flex min-h-11 items-center gap-2 text-sm font-semibold text-navy">
@@ -102,7 +103,10 @@ export class TopicForm implements OnInit {
   });
 
   protected readonly childIds = signal<number[]>([]);
-  protected readonly childMissing = signal(false);
+  /** Vrai dès le premier clic sur « Enregistrer » : les messages des champs manquants apparaissent. */
+  protected readonly submitted = signal(false);
+  /** À la création, il faut au moins un enfant ; le message disparaît dès qu'on en choisit un. */
+  protected readonly childMissing = computed(() => this.submitted() && !this.topic() && this.childIds().length === 0);
   protected readonly owner = computed(() => this.children().find(c => c.id === this.topic()?.child_id) ?? null);
 
   ngOnInit(): void {
@@ -115,13 +119,13 @@ export class TopicForm implements OnInit {
   }
 
   protected submit(): void {
+    this.submitted.set(true);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
     const t = this.topic();
     const childIds = t ? [t.child_id] : this.childIds();
-    this.childMissing.set(childIds.length === 0);
     if (childIds.length === 0) return;
     const v = this.form.getRawValue();
     this.saved.emit({

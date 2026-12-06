@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { environment } from '../../../environments/environment';
 import { Child, ChildInput } from '../../core/models/api.models';
+import { FieldError } from '../../shared/ui/field-error/field-error';
 
 /** Le prénom ne doit pas être fait uniquement d'espaces. */
 export function notBlank(control: AbstractControl): ValidationErrors | null {
@@ -15,24 +16,24 @@ export function notBlank(control: AbstractControl): ValidationErrors | null {
  */
 @Component({
   selector: 'app-child-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, FieldError],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
+      <p class="text-xs text-muted"><span class="req" aria-hidden="true">*</span> Champ obligatoire</p>
+
       <div>
-        <label class="field-label" for="child-name">Prénom (ou surnom) que la poupée utilisera</label>
-        <input id="child-name" formControlName="name" maxlength="40" class="field-input" placeholder="Lina" />
-        @if (form.controls.name.touched && form.controls.name.invalid) {
-          <p class="field-error">Le prénom est obligatoire (1 à 40 caractères).</p>
-        }
+        <label class="field-label" for="child-name">Prénom (ou surnom) que la poupée utilisera <span class="req" aria-hidden="true">*</span></label>
+        <input id="child-name" formControlName="name" maxlength="40" class="field-input" placeholder="Lina" aria-required="true" />
+        <app-field-error [control]="form.controls.name" [show]="submitted()"
+          [messages]="{ required: 'Le prénom est obligatoire (1 à 40 caractères).', blank: 'Le prénom est obligatoire (1 à 40 caractères).', maxlength: 'Le prénom ne peut pas dépasser 40 caractères.' }" />
       </div>
 
       <div>
         <label class="field-label" for="child-age">Âge (facultatif)</label>
         <input id="child-age" type="number" formControlName="age" class="field-input" placeholder="6" />
-        @if (form.controls.age.touched && form.controls.age.invalid) {
-          <p class="field-error">L’âge doit être un nombre entier entre 1 et 18.</p>
-        }
+        <app-field-error [control]="form.controls.age" [show]="submitted()"
+          [messages]="{ min: 'L’âge doit être un nombre entier entre 1 et 18.', max: 'L’âge doit être un nombre entier entre 1 et 18.', pattern: 'L’âge doit être un nombre entier entre 1 et 18.' }" />
       </div>
 
       @if (error()) {
@@ -57,6 +58,9 @@ export class ChildForm implements OnInit {
   readonly saved = output<ChildInput>();
   readonly cancelled = output<void>();
 
+  /** Vrai dès le premier clic sur « Enregistrer » : les messages des champs manquants apparaissent. */
+  protected readonly submitted = signal(false);
+
   protected readonly form = this.fb.group({
     name: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(40), notBlank]),
     age: this.fb.control<number | null>(null, [Validators.min(1), Validators.max(18), Validators.pattern(/^\d+$/)]),
@@ -68,6 +72,7 @@ export class ChildForm implements OnInit {
   }
 
   protected submit(): void {
+    this.submitted.set(true);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

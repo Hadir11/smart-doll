@@ -7,7 +7,7 @@ import { SelectedChildService } from '../../core/services/selected-child.service
 import { SessionsService } from '../../core/services/sessions.service';
 import { sessionPercent } from '../../core/utils/dashboard-stats';
 import { errorMessage } from '../../core/utils/api-error';
-import { paginate } from '../../core/utils/paginate';
+import { fillerSlots, paginate } from '../../core/utils/paginate';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Pagination } from '../../shared/ui/pagination/pagination';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
@@ -31,11 +31,11 @@ import { Skeleton } from '../../shared/ui/skeleton/skeleton';
           message="Les leçons de {{ selected.selectedChild()?.name }} apparaîtront ici." />
       } @else {
         <h2 class="card-title">Sessions de {{ selected.selectedChild()?.name }}</h2>
-        <ul class="space-y-2">
+        <ul class="grid auto-rows-fr gap-2">
           @for (s of pageSessions(); track s.id) {
             <li>
               <a [routerLink]="['/app/historique', s.id]"
-                 class="card flex items-center gap-3 !p-4 transition-colors hover:bg-primary-soft">
+                 class="card flex h-full items-center gap-3 !p-4 transition-colors hover:bg-primary-soft">
                 <span class="min-w-0 flex-1">
                   <span class="block truncate font-bold text-navy">{{ s.topic }}</span>
                   <span class="block text-xs text-muted">{{ s.started_at | tunisTime }}</span>
@@ -50,6 +50,8 @@ import { Skeleton } from '../../shared/ui/skeleton/skeleton';
               </a>
             </li>
           }
+          <!-- Emplacements vides : la dernière page garde la hauteur d'une page pleine (la pagination ne remonte pas) -->
+          @for (n of filler(); track n) { <li class="invisible" aria-hidden="true"></li> }
         </ul>
         <app-pagination [total]="sessions().length" [pageSize]="pageSize" [(page)]="page" />
       }
@@ -64,6 +66,7 @@ export class Historique {
   protected readonly pageSize = 5;
   protected readonly page = signal(1);
   protected readonly pageSessions = computed(() => paginate(this.sessions(), this.page(), this.pageSize));
+  protected readonly filler = computed(() => fillerSlots(this.sessions().length, this.pageSessions().length, this.pageSize));
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly percent = sessionPercent;

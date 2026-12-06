@@ -14,6 +14,15 @@ export function paginate<T>(items: readonly T[], page: number, pageSize: number)
   return items.slice(start, start + pageSize);
 }
 
+/**
+ * Emplacements vides à ajouter après les éléments d'une page incomplète (la dernière) pour qu'elle garde la hauteur
+ * d'une page pleine : la barre de pagination ne remonte donc pas. Aucun s'il n'y a qu'une page (pas de pagination).
+ */
+export function fillerSlots(total: number, shown: number, pageSize: number): number[] {
+  if (total <= pageSize) return [];
+  return Array.from({ length: Math.max(0, pageSize - shown) }, (_, i) => i);
+}
+
 /** Numéros à afficher, avec `null` pour les « … » : toujours la première, la dernière et la page courante ± 1. */
 export function pageWindow(current: number, count: number): (number | null)[] {
   const wanted = new Set([1, count, current - 1, current, current + 1].filter(p => p >= 1 && p <= count));

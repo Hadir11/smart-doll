@@ -12,7 +12,7 @@ import { sessionPercent } from '../../../core/utils/dashboard-stats';
   imports: [RouterLink, PercentLabelPipe, SlicePipe, TunisTimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="card" aria-label="Activité récente">
+    <section class="card flex h-full flex-col" aria-label="Activité récente">
       <div class="mb-2 flex items-center justify-between">
         <h3 class="card-title">Activité récente</h3>
         <a routerLink="/app/historique" class="text-sm font-bold text-primary hover:underline">Tout voir</a>
@@ -20,10 +20,10 @@ import { sessionPercent } from '../../../core/utils/dashboard-stats';
       @if (sessions().length === 0) {
         <p class="page-intro">Aucune leçon pour le moment.</p>
       } @else {
-        <ul class="divide-y divide-line">
+        <ul class="flex flex-1 flex-col divide-y divide-line">
           @for (s of sessions() | slice: 0 : 4; track s.id) {
-            <li>
-              <a [routerLink]="['/app/historique', s.id]" class="flex min-h-11 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-primary-soft">
+            <li class="flex flex-1">
+              <a [routerLink]="['/app/historique', s.id]" class="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-primary-soft">
                 <span class="min-w-0 flex-1">
                   <span class="block truncate text-sm font-bold text-navy">{{ s.topic }}</span>
                   <span class="block text-xs text-muted">@if (s.child_name) { <strong class="font-bold text-ink">{{ s.child_name }}</strong> · }{{ s.started_at | tunisTime }}</span>

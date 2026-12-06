@@ -5,11 +5,12 @@ import { finalize } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { errorMessage } from '../../../core/utils/api-error';
 import { Mascot } from '../../../shared/components/mascot/mascot';
+import { FieldError } from '../../../shared/ui/field-error/field-error';
 
 /** Page de connexion : formulaire réactif branché sur POST /auth/login. */
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, Mascot],
+  imports: [ReactiveFormsModule, RouterLink, Mascot, FieldError],
   templateUrl: './login.html',
 })
 export class Login {
@@ -19,6 +20,8 @@ export class Login {
 
   protected readonly loading = signal(false);
   protected readonly error = signal('');
+  /** Vrai dès le premier clic sur « Se connecter » : les messages des champs manquants apparaissent. */
+  protected readonly submitted = signal(false);
 
   protected readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -26,6 +29,7 @@ export class Login {
   });
 
   protected submit(): void {
+    this.submitted.set(true);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

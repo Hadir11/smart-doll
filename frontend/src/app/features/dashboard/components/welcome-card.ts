@@ -1,18 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { DollStatus } from '../../../core/models/api.models';
+import { DollState, StatusHighlight } from '../../../core/directives/status-highlight.directive';
+import { TunisTimePipe } from '../../../core/pipes/tunis-time.pipe';
 import { DollMood, DollFace } from '../../../shared/ui/doll-face/doll-face';
 
 /**
- * Carte de bienvenue : la poupée dans une petite scène décorative (nuages, étoiles, bulles, vagues).
- * Le message dépend de l'état réel de la poupée (/status) : jamais de donnée inventée.
+ * Carte de la poupée : accueil + état en un seul bloc (petite scène décorative : nuages, étoiles, bulles, vagues).
+ * Le message, la pastille « En ligne / Occupée / Hors ligne » et le dernier signal (heure de Tunis)
+ * viennent de l'état réel de la poupée (/status) : jamais de donnée inventée.
  */
 @Component({
   selector: 'app-welcome-card',
-  imports: [DollFace],
+  imports: [DollFace, StatusHighlight, TunisTimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="relative overflow-hidden rounded-card border border-line bg-linear-to-br from-primary-soft via-white to-primary-soft p-5 shadow-card sm:p-7"
-             aria-label="Bienvenue">
+    <section class="relative h-full overflow-hidden rounded-card border border-line bg-linear-to-br from-primary-soft via-white to-primary-soft p-5 shadow-card sm:p-7"
+             aria-label="Ma poupée">
       <!-- Décor SVG : purement décoratif -->
       <svg class="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <g fill="var(--color-surface)" opacity="0.9" class="float-slow">
@@ -35,13 +38,34 @@ import { DollMood, DollFace } from '../../../shared/ui/doll-face/doll-face';
         <path d="M0 212q50-18 100 0t100 0 100 0 100 0 100 0 100 0v8H0z" fill="var(--color-primary)" opacity="0.14" />
       </svg>
 
-      <div class="relative flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
-        <span class="flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-white shadow-card ring-4 ring-primary-soft">
+      <div class="relative flex h-full flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
+        <span class="flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-white shadow-card ring-4 transition-colors"
+              [class]="ring()">
           <app-doll-face [mood]="mood()" [size]="88" />
         </span>
         <div class="min-w-0">
+          <p class="text-xs font-extrabold uppercase tracking-wide text-primary">Ma poupée</p>
           <h2 class="text-2xl font-extrabold text-navy">{{ title() }}</h2>
           <p class="mt-1 text-sm text-ink" aria-live="polite">{{ message() }}</p>
+
+          <!-- État et dernier signal -->
+          <div class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:justify-start">
+            @if (status(); as s) {
+              <span [appStatusHighlight]="state()">
+                <span class="h-2 w-2 rounded-full bg-current" [class.pulse-dot]="state() === 'online'" aria-hidden="true"></span>
+                {{ label() }}
+              </span>
+              <span class="text-xs text-muted">Dernier signal : {{ s.last_seen | tunisTime }} (heure de Tunis)</span>
+            } @else if (!error()) {
+              <span class="text-xs text-muted" role="status">Chargement…</span>
+            }
+          </div>
+          @if (error()) {
+            <p class="mt-1 text-xs font-semibold text-danger-ink" role="alert">
+              {{ error() }}
+              <button type="button" (click)="retry.emit()" class="ml-1 min-h-11 font-bold underline">Réessayer</button>
+            </p>
+          }
         </div>
       </div>
     </section>
@@ -49,6 +73,19 @@ import { DollMood, DollFace } from '../../../shared/ui/doll-face/doll-face';
 })
 export class WelcomeCard {
   readonly status = input<DollStatus | null>(null);
+  /** Erreur de lecture de l'état (avec bouton « Réessayer »). */
+  readonly error = input('');
+  readonly retry = output<void>();
+
+  protected readonly state = computed<DollState>(() => {
+    const s = this.status();
+    if (!s || !s.online) return 'offline';
+    return s.busy || s.session ? 'busy' : 'online';
+  });
+  /** Anneau autour de la poupée : vert en ligne, ambre occupée, rouge hors ligne. */
+  protected readonly ring = computed(() => ({ offline: 'ring-danger/40', busy: 'ring-amber/60', online: 'ring-success/60' })[this.state()]);
+  protected readonly label = computed(() => ({ offline: 'Hors ligne', busy: 'Occupée', online: 'En ligne' })[this.state()]);
+
   protected readonly mood = computed<DollMood>(() => {
     const s = this.status();
     if (!s || !s.online) return 'sleep';

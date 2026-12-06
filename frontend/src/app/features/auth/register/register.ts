@@ -5,6 +5,7 @@ import { finalize } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { errorMessage } from '../../../core/utils/api-error';
 import { Mascot } from '../../../shared/components/mascot/mascot';
+import { FieldError } from '../../../shared/ui/field-error/field-error';
 
 /** Vérifie que les deux mots de passe sont identiques. */
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
@@ -14,7 +15,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 /** Page d'inscription : POST /auth/register renvoie directement un jeton (le parent est connecté). */
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, Mascot],
+  imports: [ReactiveFormsModule, RouterLink, Mascot, FieldError],
   templateUrl: './register.html',
 })
 export class Register {
@@ -24,6 +25,8 @@ export class Register {
 
   protected readonly loading = signal(false);
   protected readonly error = signal('');
+  /** Vrai dès le premier clic sur « Créer mon compte » : les messages des champs manquants apparaissent. */
+  protected readonly submitted = signal(false);
 
   protected readonly form = this.fb.nonNullable.group(
     {
@@ -35,6 +38,7 @@ export class Register {
   );
 
   protected submit(): void {
+    this.submitted.set(true);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

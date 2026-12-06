@@ -17,7 +17,7 @@ import { Icon } from '../../ui/icon/icon';
         <button type="button" (click)="toggle()"
                 class="flex min-h-11 items-center gap-2 rounded-full border-2 border-line bg-white py-1 pl-1 pr-3 transition-colors hover:bg-primary-soft"
                 aria-haspopup="listbox" [attr.aria-expanded]="open()" aria-label="Choisir un enfant">
-          <app-avatar [name]="child.name" [size]="32" />
+          <app-avatar [name]="child.name" [childId]="child.id" [size]="32" />
           <span class="text-left text-sm leading-tight">
             <span class="block font-bold text-navy">{{ child.name }}</span>
             <span class="block text-[11px] text-muted">{{ child.age === null ? 'âge non précisé' : child.age + ' ans' }}</span>
@@ -33,7 +33,7 @@ import { Icon } from '../../ui/icon/icon';
                 <button type="button" (click)="choose(c.id)"
                         class="flex min-h-11 w-full items-center gap-2 rounded-2xl px-2 py-2 text-left text-sm hover:bg-surface"
                         [class.bg-primary-soft]="c.id === child.id">
-                  <app-avatar [name]="c.name" [size]="28" />
+                  <app-avatar [name]="c.name" [childId]="c.id" [size]="28" />
                   <span class="font-semibold text-navy">{{ c.name }}</span>
                   <span class="ml-auto text-xs text-muted">{{ c.age === null ? '' : c.age + ' ans' }}</span>
                 </button>

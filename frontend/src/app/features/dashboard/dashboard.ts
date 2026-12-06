@@ -17,7 +17,6 @@ import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ChildrenOverview } from './components/children-overview';
 import { ConversationPanel } from './components/conversation-panel';
-import { DollStatusCard } from './components/doll-status-card';
 import { LessonBanner } from './components/lesson-banner';
 import { LessonLauncher, StartRequest } from './components/lesson-launcher';
 import { LessonResult } from './components/lesson-result';
@@ -40,7 +39,7 @@ interface ChildResult extends ChildData { sessionsError: string; progressError: 
 @Component({
   selector: 'app-dashboard',
   imports: [
-    ChildrenOverview, ConfirmDialog, ConversationPanel, DollStatusCard, EmptyState, LessonBanner, LessonLauncher, LessonResult,
+    ChildrenOverview, ConfirmDialog, ConversationPanel, EmptyState, LessonBanner, LessonLauncher, LessonResult,
     RecentSessions, Skeleton, StatCard, WeeklyChart, WelcomeCard,
   ],
   providers: [LiveLessonService],   // une instance par page : le polling s'arrête quand on quitte la page

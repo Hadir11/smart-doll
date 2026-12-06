@@ -56,7 +56,11 @@
     @apply h-[46px] w-full rounded-xl border-[1.5px] border-line bg-white px-3.5 text-sm text-ink
            outline-none focus:border-primary focus:ring-2 focus:ring-primary/30;
   }
-  .field-error { @apply mt-1 text-xs font-semibold text-danger-ink; }
+  .field-error { @apply mt-1.5 flex items-start gap-1 rounded-lg bg-danger/10 px-2.5 py-1.5 text-xs font-bold text-danger-ink; }
+  /* Astérisque rouge des champs obligatoires */
+  .req { @apply ml-0.5 font-extrabold text-danger-ink; }
+  /* Après un clic sur le bouton d'envoi, les champs invalides passent en rouge (Angular met .ng-submitted sur le <form>) */
+  .ng-submitted .field-input.ng-invalid { @apply border-danger focus:ring-danger/30; }
   .btn-primary {
     @apply h-12 w-full rounded-full bg-primary text-[15px] font-bold text-white
            hover:bg-primary-dark disabled:opacity-60;

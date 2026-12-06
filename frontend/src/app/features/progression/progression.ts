@@ -4,16 +4,18 @@ import { PercentLabelPipe } from '../../core/pipes/percent.pipe';
 import { SelectedChildService } from '../../core/services/selected-child.service';
 import { SessionsService } from '../../core/services/sessions.service';
 import { errorMessage } from '../../core/utils/api-error';
+import { fillerSlots, paginate } from '../../core/utils/paginate';
 import { ChartCanvas } from '../../shared/ui/chart-canvas/chart-canvas';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../shared/ui/icon/icon';
+import { Pagination } from '../../shared/ui/pagination/pagination';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ProgressBar } from '../../shared/ui/progress-bar/progress-bar';
 
 /** Progression par leçon (GET /children/{id}/progress) : pourcentage, niveau 1-3 et conseil fourni par le backend. */
 @Component({
   selector: 'app-progression',
-  imports: [ChartCanvas, EmptyState, Icon, PercentLabelPipe, ProgressBar, Skeleton],
+  imports: [ChartCanvas, EmptyState, Icon, Pagination, PercentLabelPipe, ProgressBar, Skeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto max-w-4xl space-y-4">
@@ -38,8 +40,9 @@ import { ProgressBar } from '../../shared/ui/progress-bar/progress-bar';
           </section>
         }
 
-        <ul class="space-y-3">
-          @for (p of items(); track p.topic_id) {
+        <!-- Le graphique reste en haut quelle que soit la page : seule la liste des leçons est paginée -->
+        <ul class="grid auto-rows-fr gap-3">
+          @for (p of pageItems(); track p.topic_id) {
             <li class="card card-hover !p-4">
               <div class="flex items-center justify-between gap-3">
                 <p class="text-lg font-extrabold text-navy">{{ p.title }}</p>
@@ -60,7 +63,10 @@ import { ProgressBar } from '../../shared/ui/progress-bar/progress-bar';
               <p class="mt-2 rounded-2xl bg-primary-soft px-3 py-2 text-sm text-navy">{{ p.advice }}</p>
             </li>
           }
+          <!-- Emplacements vides : la dernière page garde la hauteur d'une page pleine (la pagination ne remonte pas) -->
+          @for (n of filler(); track n) { <li class="invisible" aria-hidden="true"></li> }
         </ul>
+        <app-pagination [total]="items().length" [pageSize]="pageSize" [(page)]="page" />
       }
     </div>
   `,
@@ -71,6 +77,10 @@ export class Progression {
 
   protected readonly stars = [1, 2, 3];
   protected readonly items = signal<Progress[]>([]);
+  protected readonly pageSize = 3;
+  protected readonly page = signal(1);
+  protected readonly pageItems = computed(() => paginate(this.items(), this.page(), this.pageSize));
+  protected readonly filler = computed(() => fillerSlots(this.items().length, this.pageItems().length, this.pageSize));
   protected readonly loading = signal(false);
   protected readonly error = signal('');
 
@@ -87,6 +97,7 @@ export class Progression {
         this.items.set([]);
         return;
       }
+      this.page.set(1);   // nouvel enfant : on repart de la première page
       this.loading.set(true);
       this.error.set('');
       const sub = this.api.progressCached(id).subscribe({

@@ -20,29 +20,29 @@
         <p class="text-sm text-muted">Rejoignez l'univers Smart Doll</p>
       </div>
 
+      <p class="text-xs text-muted"><span class="req" aria-hidden="true">*</span> Champ obligatoire</p>
+
       <div>
-        <label class="field-label" for="mail">Adresse email</label>
-        <input id="mail" type="email" formControlName="email" placeholder="parent@exemple.com" class="field-input" />
-        @if (form.controls.email.touched && form.controls.email.invalid) {
-          <p class="field-error">Email invalide.</p>
-        }
+        <label class="field-label" for="mail">Adresse email <span class="req" aria-hidden="true">*</span></label>
+        <input id="mail" type="email" formControlName="email" placeholder="parent@exemple.com" class="field-input" aria-required="true" />
+        <app-field-error [control]="form.controls.email" [show]="submitted()"
+          [messages]="{ required: 'L’adresse email est obligatoire.', email: 'Adresse email invalide.' }" />
       </div>
 
       <div>
-        <label class="field-label" for="p1">Mot de passe</label>
-        <input id="p1" type="password" formControlName="password" placeholder="••••••••" class="field-input" />
-        @if (form.controls.password.touched && form.controls.password.invalid) {
-          <p class="field-error">
-            {{ form.controls.password.hasError('minlength') ? 'Le mot de passe doit contenir au moins 6 caractères.' : 'Le mot de passe est obligatoire.' }}
-          </p>
-        }
+        <label class="field-label" for="p1">Mot de passe <span class="req" aria-hidden="true">*</span></label>
+        <input id="p1" type="password" formControlName="password" placeholder="••••••••" class="field-input" aria-required="true" />
+        <app-field-error [control]="form.controls.password" [show]="submitted()"
+          [messages]="{ required: 'Le mot de passe est obligatoire.', minlength: 'Le mot de passe doit contenir au moins 6 caractères.' }" />
       </div>
 
       <div>
-        <label class="field-label" for="p2">Confirmer le mot de passe</label>
-        <input id="p2" type="password" formControlName="confirm" placeholder="••••••••" class="field-input" />
-        @if (form.controls.confirm.touched && form.hasError('mismatch')) {
-          <p class="field-error">Les mots de passe ne correspondent pas.</p>
+        <label class="field-label" for="p2">Confirmer le mot de passe <span class="req" aria-hidden="true">*</span></label>
+        <input id="p2" type="password" formControlName="confirm" placeholder="••••••••" class="field-input" aria-required="true" />
+        <app-field-error [control]="form.controls.confirm" [show]="submitted()"
+          [messages]="{ required: 'Veuillez confirmer le mot de passe.' }" />
+        @if (submitted() && form.controls.confirm.valid && form.hasError('mismatch')) {
+          <p class="field-error" role="alert">Les mots de passe ne correspondent pas.</p>
         }
       </div>
 

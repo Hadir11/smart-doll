@@ -11,7 +11,7 @@ const WEEKS = 6;
   imports: [ChartCanvas],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="card" aria-label="Sessions par semaine">
+    <section class="card h-full" aria-label="Sessions par semaine">
       <h3 class="card-title mb-2">Sessions par semaine</h3>
       <app-chart-canvas [labels]="labels()" [values]="values()" label="Sessions"
                         ariaLabel="Nombre de sessions par semaine sur les six dernières semaines" />

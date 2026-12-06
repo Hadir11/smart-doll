@@ -52,20 +52,17 @@ export class StatCard {
   private readonly shown = signal(0);
   protected readonly display = computed(() => (this.value() === null ? '—' : `${this.shown()}${this.suffix()}`));
 
-  /** Courbe tracée seulement s'il y a au moins deux points réels. */
+  /**
+   * Courbe tracée seulement s'il y a au moins deux points réels. Les semaines sans donnée (null) sont ignorées :
+   * les points réels sont répartis sur toute la largeur (sinon le taux de réussite, connu sur 2 semaines seulement,
+   * ne ferait qu'un petit trait au bout de la carte).
+   */
   protected readonly path = computed(() => {
-    const pts = this.spark();
-    if (pts.filter(p => p !== null).length < 2) return '';
-    const max = Math.max(...pts.map(p => p ?? 0), 1);
+    const pts = this.spark().filter((p): p is number => p !== null);
+    if (pts.length < 2) return '';
+    const max = Math.max(...pts, 1);
     const step = 100 / (pts.length - 1);
-    let d = '';
-    let pen = false;
-    pts.forEach((p, i) => {
-      if (p === null) { pen = false; return; }
-      d += `${pen ? 'L' : 'M'}${(i * step).toFixed(1)} ${(26 - (p / max) * 24).toFixed(1)} `;
-      pen = true;
-    });
-    return d.trim();
+    return pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${(i * step).toFixed(1)} ${(26 - (p / max) * 24).toFixed(1)}`).join(' ');
   });
 
   constructor() {

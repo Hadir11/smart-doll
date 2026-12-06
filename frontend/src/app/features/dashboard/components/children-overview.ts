@@ -2,25 +2,27 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { TunisTimePipe } from '../../../core/pipes/tunis-time.pipe';
 import { ChildSummary } from '../../../core/utils/dashboard-stats';
 import { Avatar } from '../../../shared/ui/avatar/avatar';
+import { ScrollRow } from '../../../shared/ui/scroll-row/scroll-row';
 
 /**
- * « Mes enfants » : une carte par enfant (sessions, réussite, dernière leçon).
+ * « Mes enfants » : une carte par enfant (sessions, réussite, dernière leçon), sur une rangée qui défile avec des flèches.
  * Un clic ouvre la progression détaillée de cet enfant (la page choisit l'enfant, pas ce composant).
  */
 @Component({
   selector: 'app-children-overview',
-  imports: [Avatar, TunisTimePipe],
+  imports: [Avatar, ScrollRow, TunisTimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-label="Mes enfants">
-      <h3 class="card-title mb-3">Mes enfants</h3>
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <h3 class="card-title mb-1">Mes enfants</h3>
+      <app-scroll-row>
+      <div class="flex w-max min-w-full gap-3">
         @for (c of children(); track c.childId) {
           <button type="button" (click)="opened.emit(c.childId)"
-                  class="card card-hover flex flex-col gap-3 !p-4 text-left focus-visible:outline-2 focus-visible:outline-primary"
+                  class="card card-hover flex w-80 shrink-0 flex-col gap-3 !p-4 text-left focus-visible:outline-2 focus-visible:outline-primary"
                   [attr.aria-label]="'Voir la progression de ' + c.name">
             <span class="flex items-center gap-3">
-              <app-avatar [name]="c.name" [size]="44" />
+              <app-avatar [name]="c.name" [childId]="c.childId" [size]="44" />
               <span class="min-w-0 flex-1">
                 <span class="block truncate text-base font-extrabold text-navy">{{ c.name }}</span>
                 <span class="block text-xs text-muted">{{ c.age === null ? 'âge non précisé' : c.age + ' ans' }}</span>
@@ -42,6 +44,7 @@ import { Avatar } from '../../../shared/ui/avatar/avatar';
           </button>
         }
       </div>
+      </app-scroll-row>
     </section>
   `,
 })

@@ -15,19 +15,17 @@
     </div>
 
     <div>
-      <label class="field-label" for="email">Adresse email</label>
-      <input id="email" type="email" formControlName="email" placeholder="parent@exemple.com" class="field-input" />
-      @if (form.controls.email.touched && form.controls.email.invalid) {
-        <p class="field-error">Email invalide.</p>
-      }
+      <label class="field-label" for="email">Adresse email <span class="req" aria-hidden="true">*</span></label>
+      <input id="email" type="email" formControlName="email" placeholder="parent@exemple.com" class="field-input" aria-required="true" />
+      <app-field-error [control]="form.controls.email" [show]="submitted()"
+        [messages]="{ required: 'L’adresse email est obligatoire.', email: 'Adresse email invalide.' }" />
     </div>
 
     <div>
-      <label class="field-label" for="password">Mot de passe</label>
-      <input id="password" type="password" formControlName="password" placeholder="••••••••" class="field-input" />
-      @if (form.controls.password.touched && form.controls.password.invalid) {
-        <p class="field-error">Le mot de passe est obligatoire.</p>
-      }
+      <label class="field-label" for="password">Mot de passe <span class="req" aria-hidden="true">*</span></label>
+      <input id="password" type="password" formControlName="password" placeholder="••••••••" class="field-input" aria-required="true" />
+      <app-field-error [control]="form.controls.password" [show]="submitted()"
+        [messages]="{ required: 'Le mot de passe est obligatoire.' }" />
     </div>
 
     @if (error()) {

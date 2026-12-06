@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { Child, DollStatus, Topic } from '../../../core/models/api.models';
 import { ChildPicker } from '../../../shared/ui/child-picker/child-picker';
 import { Icon } from '../../../shared/ui/icon/icon';
+import { ScrollRow } from '../../../shared/ui/scroll-row/scroll-row';
 
 export interface StartRequest {
   childId: number;
@@ -16,10 +17,10 @@ export interface StartRequest {
  */
 @Component({
   selector: 'app-lesson-launcher',
-  imports: [ChildPicker, Icon],
+  imports: [ChildPicker, Icon, ScrollRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="card" aria-label="Démarrer une leçon">
+    <section class="card h-full" aria-label="Démarrer une leçon">
       <h2 class="card-title mb-3">Démarrer une leçon</h2>
 
       @if (topicsError()) {
@@ -39,28 +40,34 @@ export interface StartRequest {
 
           <div>
             <span class="field-label">2. Quelle leçon ?</span>
-            @if (child(); as c) {
-              @if (activeTopics().length === 0) {
-                <p class="page-intro">
-                  Aucune leçon active pour {{ c.name }}.
-                  <button type="button" (click)="manageLessons.emit(c.id)" class="font-bold text-primary underline">Créer ou activer une leçon</button>
-                </p>
+            <!-- Une seule rangée qui défile (flèches), comme les enfants : la zone a toujours la même hauteur,
+                 la carte ne change donc pas de taille selon le nombre de leçons ni quand on change d'enfant -->
+            <div class="min-h-[4.5rem]">
+              @if (child(); as c) {
+                @if (activeTopics().length === 0) {
+                  <p class="page-intro">
+                    Aucune leçon active pour {{ c.name }}.
+                    <button type="button" (click)="manageLessons.emit(c.id)" class="font-bold text-primary underline">Créer ou activer une leçon</button>
+                  </p>
+                } @else {
+                  <app-scroll-row>
+                  <div role="radiogroup" [attr.aria-label]="'Leçons de ' + c.name" class="flex w-max min-w-full gap-2">
+                    @for (t of activeTopics(); track t.id) {
+                      <button type="button" role="radio" [attr.aria-checked]="t.id === topicId()" (click)="chosenTopic.set(t.id)"
+                              class="flex h-14 w-56 shrink-0 flex-col items-start overflow-hidden rounded-card border-2 px-3 py-2 text-left transition-colors hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary"
+                              [class.border-primary]="t.id === topicId()" [class.bg-primary-soft]="t.id === topicId()"
+                              [class.border-line]="t.id !== topicId()">
+                        <span class="w-full truncate text-sm font-extrabold text-navy">{{ t.title }}</span>
+                        @if (t.subject) { <span class="w-full truncate text-xs capitalize text-muted">{{ t.subject }}</span> }
+                      </button>
+                    }
+                  </div>
+                  </app-scroll-row>
+                }
               } @else {
-                <div role="radiogroup" [attr.aria-label]="'Leçons de ' + c.name" class="grid gap-2 sm:grid-cols-2">
-                  @for (t of activeTopics(); track t.id) {
-                    <button type="button" role="radio" [attr.aria-checked]="t.id === topicId()" (click)="chosenTopic.set(t.id)"
-                            class="flex min-h-14 flex-col items-start rounded-card border-2 px-3 py-2 text-left transition-colors hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary"
-                            [class.border-primary]="t.id === topicId()" [class.bg-primary-soft]="t.id === topicId()"
-                            [class.border-line]="t.id !== topicId()">
-                      <span class="text-sm font-extrabold text-navy">{{ t.title }}</span>
-                      @if (t.subject) { <span class="text-xs capitalize text-muted">{{ t.subject }}</span> }
-                    </button>
-                  }
-                </div>
+                <p class="page-intro">Choisissez d’abord un enfant.</p>
               }
-            } @else {
-              <p class="page-intro">Choisissez d’abord un enfant.</p>
-            }
+            </div>
           </div>
         </div>
 
