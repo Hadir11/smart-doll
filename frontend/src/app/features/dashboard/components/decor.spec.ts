@@ -78,6 +78,18 @@ describe('StatCard', () => {
     fixture.detectChanges();
     expect(el.querySelector('svg[viewBox="0 0 100 28"] path')).toBeTruthy();
   });
+
+  it('sans courbe, la carte réserve la même place (même hauteur que les autres) et remplit sa case', () => {
+    const fixture = TestBed.createComponent(StatCard);
+    fixture.componentRef.setInput('label', 'Taux');
+    fixture.componentRef.setInput('value', 45);
+    fixture.componentRef.setInput('spark', [null, 50]);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.classList.contains('h-full')).toBe(true);
+    expect(el.querySelector('.card')?.classList.contains('h-full')).toBe(true);
+    expect(el.querySelector('div.h-8.items-end')).toBeTruthy();   // trait pointillé à la place de la courbe
+  });
 });
 
 describe('AttemptList : niveau de difficulté', () => {

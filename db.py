@@ -94,6 +94,15 @@ def create_parent(email, password_hash):
     return insert("parents", email=email.strip().lower(), password_hash=password_hash, created_at=_now())
 
 
+def get_parent(parent_id):
+    return get("parents", parent_id)
+
+
+def update_parent(parent_id, **fields):
+    """Update profile fields (name, phone, avatar, email, password_hash) of one parent."""
+    return update("parents", parent_id, **fields)
+
+
 # ---------- children ----------
 def list_children(parent_id):
     return find("children", _sort="id", parent_id=parent_id)

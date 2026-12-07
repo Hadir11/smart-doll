@@ -115,8 +115,8 @@ import { ChildForm } from './child-form';
     </div>
 
     @if (formOpen()) {
-      <app-modal [title]="editing() ? 'Modifier l’enfant' : 'Ajouter un enfant'" (closed)="close()">
-        <app-child-form [child]="editing()" [saving]="saving()" [error]="formError()" (saved)="save($event)" (cancelled)="close()" />
+      <app-modal #modal [title]="editing() ? 'Modifier l’enfant' : 'Ajouter un enfant'" [confirmClose]="true" (closed)="close()">
+        <app-child-form [child]="editing()" [saving]="saving()" [error]="formError()" (saved)="save($event)" (cancelled)="modal.requestClose()" />
       </app-modal>
     }
   `,

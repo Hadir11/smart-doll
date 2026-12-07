@@ -1,6 +1,7 @@
+import re
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 import voice
 import db
 from auth import check_pw, current_parent, hash_pw, make_token
@@ -11,6 +12,60 @@ router = APIRouter()
 class Credentials(BaseModel):
     email: EmailStr
     password: str
+
+
+class ProfileIn(BaseModel):
+    """Name and phone of the parent (both optional: an empty value clears the field)."""
+    name: Optional[str] = Field(default=None, max_length=60)
+    phone: Optional[str] = Field(default=None, max_length=25)
+
+    @field_validator("name")
+    @classmethod
+    def clean_name(cls, v):
+        v = (v or "").strip()
+        return v or None
+
+    @field_validator("phone")
+    @classmethod
+    def clean_phone(cls, v):
+        v = (v or "").strip()
+        if not v:
+            return None
+        # digits, spaces and + ( ) - . only, with 6 to 15 digits (E.164 maximum)
+        if not re.fullmatch(r"\+?[0-9 ().\-]+", v) or not 6 <= len(re.sub(r"\D", "", v)) <= 15:
+            raise ValueError("Invalid phone number")
+        return v
+
+
+class EmailChange(BaseModel):
+    email: EmailStr
+    current_password: str
+
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=6)
+
+    @field_validator("new_password")
+    @classmethod
+    def bcrypt_limit(cls, v):
+        if len(v.encode()) > 72:   # bcrypt only reads the first 72 bytes
+            raise ValueError("Password too long (72 bytes maximum)")
+        return v
+
+
+class AvatarIn(BaseModel):
+    """A small JPEG as a data URL (the web app shrinks the photo to 256 px first); null removes it."""
+    avatar: Optional[str] = None
+
+    @field_validator("avatar")
+    @classmethod
+    def check_avatar(cls, v):
+        if v is None:
+            return v
+        if len(v) > 200_000 or not re.fullmatch(r"data:image/jpeg;base64,[A-Za-z0-9+/]+=*", v):
+            raise ValueError("Invalid avatar image")
+        return v
 
 
 class ChildIn(BaseModel):
@@ -51,6 +106,61 @@ def login(body: Credentials):
     if not row or not check_pw(body.password, row["password_hash"]):
         raise HTTPException(401, "Wrong email or password")
     return {"token": make_token(row["id"])}
+
+# ---------- parent account ----------
+def _public(row: dict) -> dict:
+    """The parent's account as sent to the web app (never the password hash)."""
+    return {"id": row["id"], "email": row["email"], "name": row.get("name"), "phone": row.get("phone"),
+            "avatar": row.get("avatar"), "created_at": row.get("created_at")}
+
+
+def _me(pid: int) -> dict:
+    row = db.get_parent(pid)
+    if not row:
+        raise HTTPException(401, "Invalid or expired token")
+    return row
+
+
+def _check_current_password(row: dict, password: str):
+    # 400 and not 401/403: the web app logs the user out on those two codes
+    if not check_pw(password, row["password_hash"]):
+        raise HTTPException(400, "Wrong current password")
+
+
+@router.get("/me")
+def get_me(pid: int = Depends(current_parent)):
+    return _public(_me(pid))
+
+
+@router.put("/me")
+def update_me(body: ProfileIn, pid: int = Depends(current_parent)):
+    _me(pid)
+    return _public(db.update_parent(pid, name=body.name, phone=body.phone))
+
+
+@router.put("/me/email")
+def change_email(body: EmailChange, pid: int = Depends(current_parent)):
+    row = _me(pid)
+    _check_current_password(row, body.current_password)
+    other = db.get_parent_by_email(body.email)
+    if other and other["id"] != pid:
+        raise HTTPException(409, "Email already registered")
+    return _public(db.update_parent(pid, email=body.email.strip().lower()))
+
+
+@router.put("/me/password")
+def change_password(body: PasswordChange, pid: int = Depends(current_parent)):
+    row = _me(pid)
+    _check_current_password(row, body.current_password)
+    db.update_parent(pid, password_hash=hash_pw(body.new_password))
+    return {"changed": True}
+
+
+@router.put("/me/avatar")
+def set_avatar(body: AvatarIn, pid: int = Depends(current_parent)):
+    _me(pid)
+    return _public(db.update_parent(pid, avatar=body.avatar))
+
 
 # ---------- children ----------
 @router.get("/children")

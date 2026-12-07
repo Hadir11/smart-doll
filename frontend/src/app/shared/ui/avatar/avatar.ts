@@ -34,8 +34,12 @@ export class Avatar {
   readonly size = input(40);
   /** Enfant dont on affiche la photo (facultatif). */
   readonly childId = input<number | null>(null);
+  /** Image déjà connue (avatar du parent) : prioritaire sur la photo d'un enfant. */
+  readonly src = input<string | null>(null);
 
   protected readonly photo = computed(() => {
+    const own = this.src();
+    if (own) return own;
     const id = this.childId();
     return id === null ? null : this.photos.photo(id);
   });

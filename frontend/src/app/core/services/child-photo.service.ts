@@ -1,9 +1,9 @@
 import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { shrinkToSquareJpeg } from '../utils/image';
 
 const STORAGE_KEY = 'smartdoll.child-photos';
 const PHOTO_SIZE = 256;          // côté de la photo enregistrée (carré, recadrée au centre)
-const MAX_FILE_BYTES = 15 * 1024 * 1024;
 
 /**
  * Photos des enfants, choisies depuis l'appareil du parent.
@@ -22,9 +22,7 @@ export class ChildPhotoService {
 
   /** Réduit l'image choisie puis l'enregistre. Rejette avec un message lisible si le fichier ne convient pas. */
   async set(childId: number, file: File): Promise<void> {
-    if (!file.type.startsWith('image/')) throw new Error('Choisissez un fichier image (JPEG, PNG…).');
-    if (file.size > MAX_FILE_BYTES) throw new Error('Cette image est trop lourde (15 Mo maximum).');
-    const url = await this.shrink(file);
+    const url = await shrinkToSquareJpeg(file, PHOTO_SIZE);
     this.save({ ...this.photos(), [childId]: url });
   }
 
@@ -52,23 +50,5 @@ export class ChildPhotoService {
     } catch {
       return {};
     }
-  }
-
-  /** Carré de 256 px recadré au centre, en JPEG : quelques dizaines de Ko au lieu de plusieurs Mo. */
-  private async shrink(file: File): Promise<string> {
-    let bitmap: ImageBitmap;
-    try {
-      bitmap = await createImageBitmap(file);
-    } catch {
-      throw new Error('Impossible de lire cette image.');
-    }
-    const side = Math.min(bitmap.width, bitmap.height);
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = PHOTO_SIZE;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Impossible de traiter cette image.');
-    ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, PHOTO_SIZE, PHOTO_SIZE);
-    bitmap.close();
-    return canvas.toDataURL('image/jpeg', 0.85);
   }
 }

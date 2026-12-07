@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
+import { ProfileService } from '../../core/services/profile.service';
 import { SelectedChildService } from '../../core/services/selected-child.service';
 import { Sidebar } from '../../shared/components/sidebar/sidebar';
 import { Header } from '../../shared/components/header/header';
@@ -21,6 +22,7 @@ export class MainLayout {
 
   constructor() {
     this.selected.load();   // enfants du parent connecté, partagés par toutes les pages
+    inject(ProfileService).load();   // son profil (avatar de l'en-tête, page Paramètres)
   }
 
   // Titre = data.title de la route enfant active (défini dans app.routes.ts).

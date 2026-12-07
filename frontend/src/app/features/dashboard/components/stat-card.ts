@@ -17,9 +17,10 @@ export function countAt(target: number, t: number): number {
 @Component({
   selector: 'app-stat-card',
   imports: [Icon],
+  host: { class: 'block h-full' },   // la carte remplit la case de la grille : toutes les cartes ont la même hauteur
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="card card-hover relative flex flex-col gap-2 overflow-hidden !p-4">
+    <div class="card card-hover relative flex h-full flex-col gap-2 overflow-hidden !p-4">
       <div class="flex items-center gap-3">
         <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" [class]="tint()">
           <app-icon [name]="icon()" [size]="24" />
@@ -33,6 +34,9 @@ export function countAt(target: number, t: number): number {
         <svg viewBox="0 0 100 28" preserveAspectRatio="none" class="h-8 w-full" role="img" [attr.aria-label]="sparkLabel()">
           <path [attr.d]="d" fill="none" stroke="var(--color-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
         </svg>
+      } @else {
+        <!-- Pas encore assez de points : trait pointillé, pour que la carte garde la même hauteur que les autres -->
+        <div class="flex h-8 items-end" aria-hidden="true"><span class="w-full border-t-2 border-dashed border-line"></span></div>
       }
     </div>
   `,

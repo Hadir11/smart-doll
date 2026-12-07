@@ -1,6 +1,7 @@
 import { Component, HostListener, inject, input, output } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { ProfileService } from '../../../core/services/profile.service';
 import { SelectedChildService } from '../../../core/services/selected-child.service';
 import { BearLogo } from '../../ui/bear-logo/bear-logo';
 import { Icon, IconName } from '../../ui/icon/icon';
@@ -23,6 +24,7 @@ interface NavLink {
 export class Sidebar {
   private readonly auth = inject(AuthService);
   private readonly selected = inject(SelectedChildService);
+  private readonly profile = inject(ProfileService);
   private readonly router = inject(Router);
 
   readonly open = input(false);        // tiroir ouvert (mobile uniquement)
@@ -34,6 +36,7 @@ export class Sidebar {
     { label: 'Leçons', path: '/app/lecons', icon: 'book' },
     { label: 'Historique', path: '/app/historique', icon: 'clock' },
     { label: 'Progression', path: '/app/progression', icon: 'chart' },
+    { label: 'Paramètres', path: '/app/parametres', icon: 'settings' },
   ];
 
   // Échap ferme le tiroir (accessibilité clavier)
@@ -45,6 +48,7 @@ export class Sidebar {
   protected logout(): void {
     this.auth.logout();
     this.selected.clear();
+    this.profile.clear();
     this.router.navigate(['/login']);
   }
 }

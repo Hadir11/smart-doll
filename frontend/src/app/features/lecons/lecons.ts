@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { NgClass, TitleCasePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -17,13 +17,14 @@ import { Modal } from '../../shared/ui/modal/modal';
 import { Pagination } from '../../shared/ui/pagination/pagination';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { Icon } from '../../shared/ui/icon/icon';
+import { LessonPick, LessonSearch } from '../../shared/ui/lesson-search/lesson-search';
 import { ProgressBar } from '../../shared/ui/progress-bar/progress-bar';
 import { TopicForm, TopicSubmit } from './topic-form';
 
 /** Page Leçons de l'enfant choisi dans l'en-tête : liste, ajout, modification, activation/désactivation et suppression (refusée si historique). */
 @Component({
   selector: 'app-lecons',
-  imports: [ConfirmDialog, EmptyState, Icon, Modal, NgClass, Pagination, ProgressBar, Skeleton, TitleCasePipe, TopicForm, TunisTimePipe],
+  imports: [ConfirmDialog, EmptyState, Icon, LessonSearch, Modal, NgClass, Pagination, ProgressBar, Skeleton, TitleCasePipe, TopicForm, TunisTimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto max-w-4xl space-y-4">
@@ -36,6 +37,11 @@ import { TopicForm, TopicSubmit } from './topic-form';
           <app-icon name="plus" [size]="16" /> Ajouter une leçon
         </button>
       </div>
+
+      <!-- Recherche dans les leçons de TOUS les enfants : titre surligné + enfants concernés -->
+      @if (!loading() && !error() && topics().length > 0) {
+        <app-lesson-search [topics]="topics()" [children]="selected.children()" (picked)="onPicked($event)" />
+      }
 
       @if (notice(); as n) {
         <div class="alert-warn flex flex-wrap items-center gap-3" role="alert">
@@ -121,8 +127,8 @@ import { TopicForm, TopicSubmit } from './topic-form';
     </div>
 
     @if (formOpen()) {
-      <app-modal [title]="editing() ? 'Modifier la leçon' : 'Ajouter une leçon'" (closed)="close()">
-        <app-topic-form [topic]="editing()" [children]="selected.children()" [defaultChildId]="selected.selectedChild()?.id ?? null" [saving]="saving()" [error]="formError()" (saved)="save($event)" (cancelled)="close()" />
+      <app-modal #modal [title]="editing() ? 'Modifier la leçon' : 'Ajouter une leçon'" [confirmClose]="true" (closed)="close()">
+        <app-topic-form [topic]="editing()" [children]="selected.children()" [defaultChildId]="selected.selectedChild()?.id ?? null" [saving]="saving()" [error]="formError()" (saved)="save($event)" (cancelled)="modal.requestClose()" />
       </app-modal>
     }
 
@@ -166,10 +172,10 @@ export class Lecons implements OnInit {
   protected readonly statsError = signal(false);
 
   constructor() {
-    // Autre enfant choisi : retour à la première page
+    // Autre enfant choisi : retour à la première page (ou à la page de la leçon trouvée par la recherche)
     effect(() => {
       this.selected.selectedChild();
-      this.page.set(1);
+      untracked(() => this.page.set(this.takePendingPage()));
     });
 
     // Statistiques rechargées à chaque changement d'enfant ; un échec n'empêche pas d'afficher les leçons.
@@ -219,6 +225,22 @@ export class Lecons implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  /** Leçon choisie dans la recherche : on affiche l'enfant concerné, à la page où se trouve sa leçon. */
+  private pendingTopicId: number | null = null;
+
+  protected onPicked({ childId, topicId }: LessonPick): void {
+    this.pendingTopicId = topicId;
+    if (this.selected.selectedChild()?.id === childId) this.page.set(this.takePendingPage());
+    else this.selected.select(childId);   // l'effet du constructeur place la page une fois l'enfant changé
+  }
+
+  private takePendingPage(): number {
+    const id = this.pendingTopicId;
+    this.pendingTopicId = null;
+    const index = id === null ? -1 : this.childTopics().findIndex(t => t.id === id);
+    return index < 0 ? 1 : Math.floor(index / this.pageSize) + 1;
   }
 
   protected load(): void {

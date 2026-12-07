@@ -9,4 +9,13 @@
   @if (showChildSelector()) {
     <app-child-selector />
   }
+
+  <!-- Mon compte : l'avatar du parent ouvre les paramètres -->
+  @if (profile()) {
+    <a routerLink="/app/parametres" aria-label="Mon compte et paramètres" title="Mon compte"
+       class="flex min-h-11 shrink-0 items-center gap-2 rounded-full p-0.5 transition-colors hover:bg-primary-soft lg:pr-3">
+      <app-avatar [name]="accountName()" [src]="profile()?.avatar ?? null" [size]="40" />
+      <span class="hidden max-w-32 truncate text-sm font-bold text-navy lg:block">{{ accountName() }}</span>
+    </a>
+  }
 </header>

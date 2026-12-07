@@ -4,7 +4,7 @@ export type IconName =
   | 'home' | 'child' | 'chart' | 'book' | 'clock' | 'logout'
   | 'menu' | 'close' | 'play' | 'stop' | 'check' | 'x' | 'plus' | 'edit'
   | 'alert' | 'trophy'
-  | 'star' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'camera';
+  | 'star' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'camera' | 'search' | 'settings' | 'lock' | 'mail' | 'phone';
 
 // Chaque icône = une ou plusieurs lignes SVG ("path") dans une grille 24x24.
 // Toutes sont dessinées avec le même trait (stroke), d'où un rendu homogène.
@@ -30,6 +30,11 @@ const PATHS: Record<IconName, string[]> = {
   'chevron-left': ['M15 6l-6 6 6 6'],
   'chevron-right': ['M9 6l6 6-6 6'],
   camera: ['M4 8h3l2-3h6l2 3h3v11H4V8z', 'M12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z'],
+  search: ['M11 18a7 7 0 100-14 7 7 0 000 14z', 'M20 20l-4.2-4.2'],
+  settings: ['M4 7h9', 'M17 7h3', 'M4 17h3', 'M11 17h9', 'M15 5v4', 'M9 15v4'],
+  lock: ['M5 11h14v10H5z', 'M8 11V7a4 4 0 018 0v4'],
+  mail: ['M3 6h18v12H3z', 'M3 7l9 7 9-7'],
+  phone: ['M6 3h4l2 5-2.5 1.5a11 11 0 005 5L16 12l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 013-2z'],
 };
 
 /**

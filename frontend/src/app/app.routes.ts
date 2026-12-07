@@ -28,6 +28,7 @@ export const routes: Routes = [
       { path: 'historique', title: 'Historique', data: { title: 'Historique', perChild: true }, loadComponent: () => import('./features/historique/historique').then(m => m.Historique) },
       { path: 'historique/:id', title: 'Détail de la session', data: { title: 'Détail de la session' }, loadComponent: () => import('./features/historique/historique-detail').then(m => m.HistoriqueDetail) },
       { path: 'progression', title: 'Progression', data: { title: 'Progression', perChild: true }, loadComponent: () => import('./features/progression/progression').then(m => m.Progression) },
+      { path: 'parametres', title: 'Paramètres', data: { title: 'Paramètres' }, loadComponent: () => import('./features/parametres/parametres').then(m => m.Parametres) },
       { path: '**', redirectTo: 'dashboard' },
     ],
   },

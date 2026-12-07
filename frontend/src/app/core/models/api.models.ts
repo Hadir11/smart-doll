@@ -14,6 +14,16 @@ export interface ChildInput {
   doll_id: string;
 }
 
+/** Compte du parent connecté (GET /me). `avatar` est une petite image JPEG en « data URL ». */
+export interface Parent {
+  id: number;
+  email: string;
+  name: string | null;
+  phone: string | null;
+  avatar: string | null;
+  created_at: string | null;
+}
+
 export interface Topic {
   id: number;
   parent_id: number;

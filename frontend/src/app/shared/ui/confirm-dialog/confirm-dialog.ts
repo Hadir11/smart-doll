@@ -14,7 +14,7 @@ import { Component, HostListener, input, output } from '@angular/core';
         <p class="mt-2 text-sm text-ink">{{ message() }}</p>
         <div class="mt-5 flex justify-end gap-2">
           <button type="button" autofocus (click)="cancelled.emit()"
-                  class="btn btn-line !border-line !text-navy">Annuler</button>
+                  class="btn btn-line !border-line !text-navy">{{ cancelLabel() }}</button>
           <button type="button" (click)="confirmed.emit()"
                   class="btn text-white"
                   [class]="danger() ? 'bg-danger-ink hover:opacity-90' : 'btn-fill'">{{ confirmLabel() }}</button>
@@ -27,6 +27,8 @@ export class ConfirmDialog {
   readonly title = input.required<string>();
   readonly message = input.required<string>();
   readonly confirmLabel = input('Confirmer');
+  /** Texte du bouton qui ferme la boîte sans rien faire. */
+  readonly cancelLabel = input('Annuler');
   readonly danger = input(false);
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();
