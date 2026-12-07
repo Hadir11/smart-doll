@@ -1,0 +1,284 @@
+diff --git a/frontend/src/app/features/dashboard/components/children-overview.ts b/frontend/src/app/features/dashboard/components/children-overview.ts
+index c8867ba..e654767 100644
+--- a/frontend/src/app/features/dashboard/components/children-overview.ts
++++ b/frontend/src/app/features/dashboard/components/children-overview.ts
+@@ -15,6 +15,12 @@ import { ScrollRow } from '../../../shared/ui/scroll-row/scroll-row';
+   template: `
+     <section aria-label="Mes enfants">
+       <h3 class="card-title mb-1">Mes enfants</h3>
++      @if (children().length === 0) {
++        <div class="card flex flex-wrap items-center justify-between gap-3">
++          <p class="page-intro">Aucun enfant pour le moment. Ajoutez-en un pour suivre ses progrès.</p>
++          <button type="button" (click)="add.emit()" class="btn btn-line">Ajouter un enfant</button>
++        </div>
++      } @else {
+       <app-scroll-row>
+       <div class="flex w-max min-w-full gap-3">
+         @for (c of children(); track c.childId) {
+@@ -45,10 +51,13 @@ import { ScrollRow } from '../../../shared/ui/scroll-row/scroll-row';
+         }
+       </div>
+       </app-scroll-row>
++      }
+     </section>
+   `,
+ })
+ export class ChildrenOverview {
+   readonly children = input.required<ChildSummary[]>();
+   readonly opened = output<number>();
++  /** Clic sur « Ajouter un enfant » quand la liste est vide. */
++  readonly add = output<void>();
+ }
+diff --git a/frontend/src/app/features/dashboard/components/decor.spec.ts b/frontend/src/app/features/dashboard/components/decor.spec.ts
+index bdff1c0..15aff04 100644
+--- a/frontend/src/app/features/dashboard/components/decor.spec.ts
++++ b/frontend/src/app/features/dashboard/components/decor.spec.ts
+@@ -55,6 +55,27 @@ describe('WelcomeCard', () => {
+     expect(text(status({ busy: true, session }))).toContain('Test apprend « Additions »');
+   });
+ 
++  it('sans enfant : accueil neutre, bouton « Ajouter un enfant », jamais « Chargement… »', () => {
++    const fixture = TestBed.createComponent(WelcomeCard);
++    fixture.componentRef.setInput('status', null);
++    fixture.componentRef.setInput('hasChildren', false);
++    let added = 0;
++    fixture.componentInstance.addChild.subscribe(() => added++);
++    fixture.detectChanges();
++    const el = fixture.nativeElement as HTMLElement;
++    expect(el.textContent).toContain('Bonjour !');
++    expect(el.textContent).toContain('Ajoutez un enfant, puis créez des leçons à lancer avec la poupée.');
++    expect(el.textContent).not.toContain('Chargement');
++    expect(el.textContent).not.toContain('Hors ligne');
++    el.querySelector<HTMLButtonElement>('button')!.click();
++    expect(added).toBe(1);
++
++    fixture.componentRef.setInput('dollName', 'Luna');
++    fixture.detectChanges();
++    expect(el.textContent).toContain('Bonjour, je suis Luna !');
++    expect(el.textContent).toContain('avec Luna.');
++  });
++
+   it('utilise le nom de la poupée quand il existe', () => {
+     const named = (s: DollStatus | null) => {
+       const fixture = TestBed.createComponent(WelcomeCard);
+diff --git a/frontend/src/app/features/dashboard/components/welcome-card.ts b/frontend/src/app/features/dashboard/components/welcome-card.ts
+index 90c2cf8..0da25d8 100644
+--- a/frontend/src/app/features/dashboard/components/welcome-card.ts
++++ b/frontend/src/app/features/dashboard/components/welcome-card.ts
+@@ -50,7 +50,9 @@ import { DollMood, DollFace } from '../../../shared/ui/doll-face/doll-face';
+ 
+           <!-- État et dernier signal -->
+           <div class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:justify-start">
+-            @if (status(); as s) {
++            @if (!hasChildren()) {
++              <button type="button" (click)="addChild.emit()" class="btn btn-fill">Ajouter un enfant</button>
++            } @else if (status(); as s) {
+               <span [appStatusHighlight]="state()">
+                 <span class="h-2 w-2 rounded-full bg-current" [class.pulse-dot]="state() === 'online'" aria-hidden="true"></span>
+                 {{ label() }}
+@@ -60,7 +62,7 @@ import { DollMood, DollFace } from '../../../shared/ui/doll-face/doll-face';
+               <span class="text-xs text-muted" role="status">Chargement…</span>
+             }
+           </div>
+-          @if (error()) {
++          @if (hasChildren() && error()) {
+             <p class="mt-1 text-xs font-semibold text-danger-ink" role="alert">
+               {{ error() }}
+               <button type="button" (click)="retry.emit()" class="ml-1 min-h-11 font-bold underline">Réessayer</button>
+@@ -75,6 +77,10 @@ export class WelcomeCard {
+   readonly status = input<DollStatus | null>(null);
+   /** Nom choisi par le parent ; sans nom, les textes disent « La poupée » comme avant. */
+   readonly dollName = input<string | null>(null);
++  /** Faux pour un nouveau compte sans enfant : le serveur ne peut pas encore donner l'état de la poupée. */
++  readonly hasChildren = input(true);
++  /** Clic sur « Ajouter un enfant » (la page décide de la navigation). */
++  readonly addChild = output<void>();
+   /** Erreur de lecture de l'état (avec bouton « Réessayer »). */
+   readonly error = input('');
+   readonly retry = output<void>();
+@@ -85,10 +91,12 @@ export class WelcomeCard {
+     return s.busy || s.session ? 'busy' : 'online';
+   });
+   /** Anneau autour de la poupée : vert en ligne, ambre occupée, rouge hors ligne. */
+-  protected readonly ring = computed(() => ({ offline: 'ring-danger/40', busy: 'ring-amber/60', online: 'ring-success/60' })[this.state()]);
++  protected readonly ring = computed(() =>
++    !this.hasChildren() ? 'ring-primary/30' : ({ offline: 'ring-danger/40', busy: 'ring-amber/60', online: 'ring-success/60' })[this.state()]);
+   protected readonly label = computed(() => ({ offline: 'Hors ligne', busy: 'Occupée', online: 'En ligne' })[this.state()]);
+ 
+   protected readonly mood = computed<DollMood>(() => {
++    if (!this.hasChildren()) return 'wink';
+     const s = this.status();
+     if (!s || !s.online) return 'sleep';
+     if (s.session) return 'talk';
+@@ -98,6 +106,7 @@ export class WelcomeCard {
+   protected readonly title = computed(() => {
+     const s = this.status();
+     const who = this.dollName() ?? 'La poupée';
++    if (!this.hasChildren()) return this.dollName() ? `Bonjour, je suis ${this.dollName()} !` : 'Bonjour !';
+     if (!s) return 'Bonjour !';
+     if (!s.online) return `${who} dort`;
+     if (s.session) return 'Une leçon est en cours';
+@@ -107,6 +116,7 @@ export class WelcomeCard {
+   protected readonly message = computed(() => {
+     const s = this.status();
+     const who = this.dollName() ?? 'la poupée';
++    if (!this.hasChildren()) return `Ajoutez un enfant, puis créez des leçons à lancer avec ${who}.`;
+     if (!s) return `Je vérifie si ${who} est réveillée…`;
+     if (!s.online) return 'Elle est hors ligne pour le moment. Allumez-la pour lancer une leçon.';
+     if (s.session) return `${s.session.child_name} apprend « ${s.session.topic_title} » avec ${who}.`;
+diff --git a/frontend/src/app/features/dashboard/dashboard.html b/frontend/src/app/features/dashboard/dashboard.html
+index f33d695..ec9a8df 100644
+--- a/frontend/src/app/features/dashboard/dashboard.html
++++ b/frontend/src/app/features/dashboard/dashboard.html
+@@ -8,10 +8,6 @@
+       {{ selected.error() }}
+       <button type="button" (click)="selected.load()" class="ml-1 min-h-11 font-bold underline">Réessayer</button>
+     </p>
+-  } @else if (selected.loaded() && selected.children().length === 0) {
+-    <app-empty-state title="Bienvenue ! Commencez par ajouter un enfant"
+-      message="Dès qu’un enfant est enregistré, vous pourrez créer des leçons et les lancer avec la poupée."
+-      actionLabel="Ajouter un enfant" actionLink="/app/enfants" />
+   } @else {
+     <!-- Recherche dans les leçons de TOUS les enfants : un clic sur un enfant ouvre ses leçons -->
+     @if (topics().length > 0) {
+@@ -20,7 +16,8 @@
+ 
+     <!-- Carte d'accueil + choix de l'enfant / de la leçon / Démarrer côte à côte (empilés sur petit écran) -->
+     <div class="grid items-stretch gap-5 lg:grid-cols-2">
+-      <app-welcome-card [status]="live.status()" [dollName]="dollName()" [error]="live.statusError()" (retry)="live.refresh()" />
++      <app-welcome-card [status]="live.status()" [dollName]="dollName()" [hasChildren]="selected.children().length > 0"
++        (addChild)="router.navigateByUrl('/app/enfants')" [error]="live.statusError()" (retry)="live.refresh()" />
+ 
+       <app-lesson-launcher
+         [children]="selected.children()" [topics]="topics()" [status]="live.status()"
+@@ -51,7 +48,7 @@
+ 
+     <!-- Vue d'ensemble : indicateurs de TOUS les enfants -->
+     <section class="space-y-4" aria-label="Vue d'ensemble">
+-      <h2 class="card-title">{{ selected.children().length > 1 ? 'Les progrès de vos enfants' : 'Les progrès de ' + selected.children()[0]?.name }}</h2>
++      <h2 class="card-title">{{ selected.children().length === 1 ? 'Les progrès de ' + selected.children()[0].name : 'Les progrès de vos enfants' }}</h2>
+ 
+       @if (statsLoading() && sessions().length === 0 && !sessionsError()) {
+         <app-skeleton [count]="2" [height]="96" />
+@@ -60,7 +57,7 @@
+           {{ sessionsError() }}
+           <button type="button" (click)="reloadStats()" class="ml-1 min-h-11 font-bold underline">Réessayer</button>
+         </p>
+-      } @else if (sessions().length === 0) {
++      } @else if (sessions().length === 0 && selected.children().length > 0) {
+         <app-empty-state title="Aucune leçon pour le moment"
+           message="Lancez une première leçon avec la poupée : les statistiques apparaîtront ici."
+           actionLabel="Créer une leçon" actionLink="/app/lecons" />
+@@ -85,9 +82,10 @@
+       }
+     </section>
+ 
+-    <app-children-overview [children]="summaries()" (opened)="openChild($event)" />
++    <app-children-overview [children]="summaries()" (opened)="openChild($event)" (add)="router.navigateByUrl('/app/enfants')" />
+ 
+-    @if (sessions().length > 0) {
++    <!-- Sans enfant (nouveau compte) on montre quand même les blocs, vides -->
++    @if (sessions().length > 0 || selected.children().length === 0) {
+       <div class="grid items-stretch gap-4 lg:grid-cols-2">
+         <app-weekly-chart [sessions]="sessions()" />
+         <app-recent-sessions [sessions]="sessions()" />
+diff --git a/frontend/src/app/features/dashboard/dashboard.spec.ts b/frontend/src/app/features/dashboard/dashboard.spec.ts
+new file mode 100644
+index 0000000..8eaae68
+--- /dev/null
++++ b/frontend/src/app/features/dashboard/dashboard.spec.ts
+@@ -0,0 +1,47 @@
++import { TestBed } from '@angular/core/testing';
++import { provideHttpClient } from '@angular/common/http';
++import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
++import { provideRouter } from '@angular/router';
++import { environment } from '../../../environments/environment';
++import { AuthService } from '../../core/services/auth.service';
++import { SelectedChildService } from '../../core/services/selected-child.service';
++import { Dashboard } from './dashboard';
++
++describe('Dashboard : nouveau compte sans enfant ni leçon', () => {
++  let ctrl: HttpTestingController;
++
++  afterEach(() => ctrl.verify());
++
++  it('s’affiche normalement, avec des blocs vides (pas d’écran « Commencez par ajouter un enfant » seul)', () => {
++    sessionStorage.clear();
++    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
++    ctrl = TestBed.inject(HttpTestingController);
++    TestBed.inject(AuthService).login('a@b.c', 'pw').subscribe();
++    ctrl.expectOne(`${environment.apiUrl}/auth/login`).flush({ token: 'tok' });
++
++    const selected = TestBed.inject(SelectedChildService);
++    selected.load();
++    ctrl.expectOne(`${environment.apiUrl}/children`).flush([]);
++
++    const fixture = TestBed.createComponent(Dashboard);
++    fixture.detectChanges();
++    ctrl.expectOne(`${environment.apiUrl}/topics`).flush([]);
++    fixture.detectChanges();
++    const el = fixture.nativeElement as HTMLElement;
++    const text = el.textContent ?? '';
++
++    expect(text).not.toContain('Commencez par ajouter un enfant');
++    expect(text).toContain('Ma poupée');
++    expect(text).toContain('Démarrer une leçon');
++    expect(text).toContain('Aucun enfant enregistré');
++    expect(text).toContain('Les progrès de vos enfants');
++    expect(text).not.toContain('undefined');
++    expect(el.querySelectorAll('app-stat-card').length).toBe(4);
++    expect(text).toContain('Mes enfants');
++    expect(text).toContain('Aucun enfant pour le moment');
++    expect(text).toContain('Sessions par semaine');
++    expect(text).toContain('Activité récente');
++    expect(text).toContain('Aucune leçon pour le moment');
++    expect(text).not.toContain('Chargement');
++  });
++});
+diff --git a/frontend/src/app/shared/ui/doll-name-dialog/doll-name-dialog.spec.ts b/frontend/src/app/shared/ui/doll-name-dialog/doll-name-dialog.spec.ts
+index 948eefe..8b9a80e 100644
+--- a/frontend/src/app/shared/ui/doll-name-dialog/doll-name-dialog.spec.ts
++++ b/frontend/src/app/shared/ui/doll-name-dialog/doll-name-dialog.spec.ts
+@@ -34,7 +34,8 @@ describe('DollNameDialog', () => {
+ 
+   it('« Valider » envoie le nom, affiche un message et ferme la fenêtre', () => {
+     const { fixture, el, type, button, closes } = setup();
+-    expect(el.textContent).toContain('Donnez un nom à votre poupée');
++    expect(el.textContent).toContain('Bienvenue sur Smart Doll !');
++    expect(el.textContent).toContain('Donnez-lui un nom');
+     type('  Luna ');
+     el.querySelector('form')!.dispatchEvent(new Event('submit'));
+     const req = ctrl.expectOne(url);
+diff --git a/frontend/src/app/shared/ui/doll-name-dialog/doll-name-dialog.ts b/frontend/src/app/shared/ui/doll-name-dialog/doll-name-dialog.ts
+index ef39ce8..3902e05 100644
+--- a/frontend/src/app/shared/ui/doll-name-dialog/doll-name-dialog.ts
++++ b/frontend/src/app/shared/ui/doll-name-dialog/doll-name-dialog.ts
+@@ -14,7 +14,7 @@ function notBlank(control: AbstractControl): ValidationErrors | null {
+ }
+ 
+ /**
+- * Fenêtre « Donnez un nom à votre poupée », montrée une seule fois à un nouveau parent (voir MainLayout).
++ * Fenêtre de bienvenue « Donnez un nom à votre poupée », montrée une seule fois à un nouveau parent (voir MainLayout).
+  * Elle peut être ignorée (« Plus tard », croix ou Échap) : la poupée reste alors « Smart Doll »
+  * et le nom pourra être choisi plus tard dans Paramètres. Dans les deux cas, la question n'est plus reposée.
+  * `closed` est émis dès que la fenêtre doit disparaître.
+@@ -24,14 +24,15 @@ function notBlank(control: AbstractControl): ValidationErrors | null {
+   imports: [DollFace, FieldError, Modal, ReactiveFormsModule],
+   changeDetection: ChangeDetectionStrategy.OnPush,
+   template: `
+-    <app-modal title="Donnez un nom à votre poupée" widthClass="max-w-md" (closed)="skip()">
++    <app-modal title="Bienvenue sur Smart Doll !" widthClass="max-w-md" (closed)="skip()">
+       <div class="flex flex-col items-center text-center">
+         <span class="flex h-24 w-24 items-center justify-center rounded-full bg-primary-soft ring-4 ring-primary/20">
+           <app-doll-face mood="wink" [size]="76" />
+         </span>
+-        <p class="page-intro mt-3">
+-          Comment voulez-vous l’appeler ? Son nom s’affichera dans l’application.
+-          Vous pourrez le changer à tout moment dans les Paramètres.
++        <p class="mt-3 text-base font-extrabold text-primary">Votre poupée est ravie de vous rencontrer !</p>
++        <p class="page-intro mt-1">
++          Donnez-lui un nom : comment voulez-vous l’appeler ? Il s’affichera dans l’application,
++          et vous pourrez le changer à tout moment dans les Paramètres.
+         </p>
+       </div>
+ 

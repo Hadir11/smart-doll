@@ -60,7 +60,8 @@ def api(monkeypatch):
 
 def test_get_me_never_exposes_the_password_hash(api):
     body = api.get("/me").json()
-    assert body == {"id": 1, "email": "salma@smartdoll.com", "name": None, "phone": None, "avatar": None, "created_at": "2026-11-27"}
+    assert body == {"id": 1, "email": "salma@smartdoll.com", "name": None, "phone": None, "avatar": None, "created_at": "2026-11-27",
+                    "doll_name": None, "doll_name_asked": True}
 
 
 def test_me_requires_a_token():
@@ -117,3 +118,27 @@ def test_avatar_set_and_remove(api):
 @pytest.mark.parametrize("avatar", ["http://evil.example/x.jpg", "data:text/html;base64,PHNjcmlwdD4=", "data:image/jpeg;base64,", PHOTO + "<script>", "data:image/jpeg;base64," + "A" * 200_001])
 def test_avatar_only_accepts_a_small_jpeg_data_url(api, avatar):
     assert api.put("/me/avatar", json={"avatar": avatar}).status_code == 422
+
+
+def test_doll_name_set_trim_and_clear(api):
+    r = api.put("/me/doll-name", json={"name": "  Luna   la  poupée "})
+    assert r.status_code == 200 and r.json()["doll_name"] == "Luna la poupée" and r.json()["doll_name_asked"] is True
+    r = api.put("/me/doll-name", json={"name": ""})
+    assert r.json()["doll_name"] is None   # back to the default "Smart Doll"
+
+
+def test_skipping_the_doll_name_marks_the_parent_as_asked(api):
+    api.fake.rows[0]["doll_name_asked"] = False          # a freshly registered parent
+    assert api.get("/me").json()["doll_name_asked"] is False
+    r = api.put("/me/doll-name", json={"name": None})    # « Plus tard »
+    assert r.status_code == 200 and r.json()["doll_name"] is None and r.json()["doll_name_asked"] is True
+
+
+def test_doll_name_is_limited_to_30_characters(api):
+    assert api.put("/me/doll-name", json={"name": "L" * 31}).status_code == 422
+    assert api.put("/me/doll-name", json={"name": "L" * 30}).status_code == 200
+
+
+def test_doll_name_is_private_to_each_parent(api):
+    api.put("/me/doll-name", json={"name": "Luna"})
+    assert api.fake.rows[1].get("doll_name") is None

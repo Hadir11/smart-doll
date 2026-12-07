@@ -9,4 +9,8 @@
     </main>
   </div>
   <app-toast-host />
+
+  @if (askDollName()) {
+    <app-doll-name-dialog (closed)="closeDollName()" />
+  }
 </div>

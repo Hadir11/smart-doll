@@ -68,6 +68,17 @@ class AvatarIn(BaseModel):
         return v
 
 
+class DollNameIn(BaseModel):
+    """Name the parent gives to the doll; null or empty goes back to the default "Smart Doll"."""
+    name: Optional[str] = Field(default=None, max_length=30)
+
+    @field_validator("name")
+    @classmethod
+    def clean_name(cls, v):
+        v = " ".join((v or "").split())   # trims and collapses inner whitespace
+        return v or None
+
+
 class ChildIn(BaseModel):
     name: str = Field(min_length=1, max_length=40)
     age: Optional[int] = None
@@ -111,7 +122,10 @@ def login(body: Credentials):
 def _public(row: dict) -> dict:
     """The parent's account as sent to the web app (never the password hash)."""
     return {"id": row["id"], "email": row["email"], "name": row.get("name"), "phone": row.get("phone"),
-            "avatar": row.get("avatar"), "created_at": row.get("created_at")}
+            "avatar": row.get("avatar"), "created_at": row.get("created_at"),
+            "doll_name": row.get("doll_name"),
+            # accounts created before this feature have no flag: they are not asked (they can use the settings)
+            "doll_name_asked": row.get("doll_name_asked", True)}
 
 
 def _me(pid: int) -> dict:
@@ -160,6 +174,13 @@ def change_password(body: PasswordChange, pid: int = Depends(current_parent)):
 def set_avatar(body: AvatarIn, pid: int = Depends(current_parent)):
     _me(pid)
     return _public(db.update_parent(pid, avatar=body.avatar))
+
+
+@router.put("/me/doll-name")
+def set_doll_name(body: DollNameIn, pid: int = Depends(current_parent)):
+    """Choose (or clear, or skip with null) the doll's name. Either way the parent has now been asked."""
+    _me(pid)
+    return _public(db.update_parent(pid, doll_name=body.name, doll_name_asked=True))
 
 
 # ---------- children ----------

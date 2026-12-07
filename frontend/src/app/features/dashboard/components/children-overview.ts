@@ -15,6 +15,12 @@ import { ScrollRow } from '../../../shared/ui/scroll-row/scroll-row';
   template: `
     <section aria-label="Mes enfants">
       <h3 class="card-title mb-1">Mes enfants</h3>
+      @if (children().length === 0) {
+        <div class="card flex flex-wrap items-center justify-between gap-3">
+          <p class="page-intro">Aucun enfant pour le moment. Ajoutez-en un pour suivre ses progrès.</p>
+          <button type="button" (click)="add.emit()" class="btn btn-line">Ajouter un enfant</button>
+        </div>
+      } @else {
       <app-scroll-row>
       <div class="flex w-max min-w-full gap-3">
         @for (c of children(); track c.childId) {
@@ -45,10 +51,13 @@ import { ScrollRow } from '../../../shared/ui/scroll-row/scroll-row';
         }
       </div>
       </app-scroll-row>
+      }
     </section>
   `,
 })
 export class ChildrenOverview {
   readonly children = input.required<ChildSummary[]>();
   readonly opened = output<number>();
+  /** Clic sur « Ajouter un enfant » quand la liste est vide. */
+  readonly add = output<void>();
 }

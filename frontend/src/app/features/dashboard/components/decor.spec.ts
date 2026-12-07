@@ -54,6 +54,42 @@ describe('WelcomeCard', () => {
     expect(text(status({ busy: true }))).toContain('La poupée est occupée');
     expect(text(status({ busy: true, session }))).toContain('Test apprend « Additions »');
   });
+
+  it('sans enfant : accueil neutre, bouton « Ajouter un enfant », jamais « Chargement… »', () => {
+    const fixture = TestBed.createComponent(WelcomeCard);
+    fixture.componentRef.setInput('status', null);
+    fixture.componentRef.setInput('hasChildren', false);
+    let added = 0;
+    fixture.componentInstance.addChild.subscribe(() => added++);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Bonjour !');
+    expect(el.textContent).toContain('Ajoutez un enfant, puis créez des leçons à lancer avec la poupée.');
+    expect(el.textContent).not.toContain('Chargement');
+    expect(el.textContent).not.toContain('Hors ligne');
+    el.querySelector<HTMLButtonElement>('button')!.click();
+    expect(added).toBe(1);
+
+    fixture.componentRef.setInput('dollName', 'Luna');
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Bonjour, je suis Luna !');
+    expect(el.textContent).toContain('avec Luna.');
+  });
+
+  it('utilise le nom de la poupée quand il existe', () => {
+    const named = (s: DollStatus | null) => {
+      const fixture = TestBed.createComponent(WelcomeCard);
+      fixture.componentRef.setInput('status', s);
+      fixture.componentRef.setInput('dollName', 'Luna');
+      fixture.detectChanges();
+      return (fixture.nativeElement as HTMLElement).textContent ?? '';
+    };
+    expect(named(status({ online: false }))).toContain('Luna dort');
+    expect(named(status({}))).toContain('Luna est prête');
+    expect(named(status({ busy: true }))).toContain('Luna est occupée');
+    expect(named(status({ busy: true, session }))).toContain('Test apprend « Additions » avec Luna.');
+    expect(named(status({}))).not.toContain('La poupée est prête');
+  });
 });
 
 describe('StatCard', () => {

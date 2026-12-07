@@ -8,10 +8,6 @@
       {{ selected.error() }}
       <button type="button" (click)="selected.load()" class="ml-1 min-h-11 font-bold underline">Réessayer</button>
     </p>
-  } @else if (selected.loaded() && selected.children().length === 0) {
-    <app-empty-state title="Bienvenue ! Commencez par ajouter un enfant"
-      message="Dès qu’un enfant est enregistré, vous pourrez créer des leçons et les lancer avec la poupée."
-      actionLabel="Ajouter un enfant" actionLink="/app/enfants" />
   } @else {
     <!-- Recherche dans les leçons de TOUS les enfants : un clic sur un enfant ouvre ses leçons -->
     @if (topics().length > 0) {
@@ -20,7 +16,8 @@
 
     <!-- Carte d'accueil + choix de l'enfant / de la leçon / Démarrer côte à côte (empilés sur petit écran) -->
     <div class="grid items-stretch gap-5 lg:grid-cols-2">
-      <app-welcome-card [status]="live.status()" [error]="live.statusError()" (retry)="live.refresh()" />
+      <app-welcome-card [status]="live.status()" [dollName]="dollName()" [hasChildren]="selected.children().length > 0"
+        (addChild)="router.navigateByUrl('/app/enfants')" [error]="live.statusError()" (retry)="live.refresh()" />
 
       <app-lesson-launcher
         [children]="selected.children()" [topics]="topics()" [status]="live.status()"
@@ -51,7 +48,7 @@
 
     <!-- Vue d'ensemble : indicateurs de TOUS les enfants -->
     <section class="space-y-4" aria-label="Vue d'ensemble">
-      <h2 class="card-title">{{ selected.children().length > 1 ? 'Les progrès de vos enfants' : 'Les progrès de ' + selected.children()[0]?.name }}</h2>
+      <h2 class="card-title">{{ selected.children().length === 1 ? 'Les progrès de ' + selected.children()[0].name : 'Les progrès de vos enfants' }}</h2>
 
       @if (statsLoading() && sessions().length === 0 && !sessionsError()) {
         <app-skeleton [count]="2" [height]="96" />
@@ -60,7 +57,7 @@
           {{ sessionsError() }}
           <button type="button" (click)="reloadStats()" class="ml-1 min-h-11 font-bold underline">Réessayer</button>
         </p>
-      } @else if (sessions().length === 0) {
+      } @else if (sessions().length === 0 && selected.children().length > 0) {
         <app-empty-state title="Aucune leçon pour le moment"
           message="Lancez une première leçon avec la poupée : les statistiques apparaîtront ici."
           actionLabel="Créer une leçon" actionLink="/app/lecons" />
@@ -85,9 +82,10 @@
       }
     </section>
 
-    <app-children-overview [children]="summaries()" (opened)="openChild($event)" />
+    <app-children-overview [children]="summaries()" (opened)="openChild($event)" (add)="router.navigateByUrl('/app/enfants')" />
 
-    @if (sessions().length > 0) {
+    <!-- Sans enfant (nouveau compte) on montre quand même les blocs, vides -->
+    @if (sessions().length > 0 || selected.children().length === 0) {
       <div class="grid items-stretch gap-4 lg:grid-cols-2">
         <app-weekly-chart [sessions]="sessions()" />
         <app-recent-sessions [sessions]="sessions()" />

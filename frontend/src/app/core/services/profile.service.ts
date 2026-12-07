@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, finalize, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -13,7 +13,7 @@ export interface ProfileInput {
 }
 
 /**
- * Compte du parent connecté : GET/PUT /me, PUT /me/email, /me/password et /me/avatar.
+ * Compte du parent connecté : GET/PUT /me, PUT /me/email, /me/password, /me/avatar et /me/doll-name.
  * Le profil est gardé dans un signal partagé (l'en-tête et la page Paramètres se mettent à jour ensemble).
  * Il est lié au jeton : un autre compte ne voit jamais le profil du précédent.
  */
@@ -24,7 +24,12 @@ export class ProfileService {
   private readonly url = `${environment.apiUrl}/me`;
   private loadedFor: string | null = null;
 
+  /** Nom affiché partout quand la poupée n'a pas (encore) de nom. */
+  static readonly DEFAULT_DOLL_NAME = 'Smart Doll';
+
   readonly profile = signal<Parent | null>(null);
+  /** Nom choisi pour la poupée, ou null (les pages affichent alors « Smart Doll »). */
+  readonly dollName = computed(() => this.profile()?.doll_name?.trim() || null);
   readonly loading = signal(false);
   readonly error = signal('');
 
@@ -60,6 +65,11 @@ export class ProfileService {
   /** Image JPEG en « data URL » (voir shrinkToSquareJpeg), ou null pour retirer l'avatar. */
   setAvatar(avatar: string | null): Observable<Parent> {
     return this.http.put<Parent>(`${this.url}/avatar`, { avatar }).pipe(tap(p => this.profile.set(p)));
+  }
+
+  /** Nom de la poupée ; null (ou vide) pour revenir à « Smart Doll ». Ignorer la fenêtre d'accueil envoie aussi null. */
+  setDollName(name: string | null): Observable<Parent> {
+    return this.http.put<Parent>(`${this.url}/doll-name`, { name }).pipe(tap(p => this.profile.set(p)));
   }
 
   /** À appeler à la déconnexion. */

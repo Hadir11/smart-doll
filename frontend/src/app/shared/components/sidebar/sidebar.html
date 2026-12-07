@@ -13,11 +13,11 @@
   <span class="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-primary/40" aria-hidden="true"></span>
 
   <div class="relative mb-8 flex items-center gap-3">
-    <span class="flex h-12 w-12 items-center justify-center rounded-full bg-primary-soft">
+    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-soft">
       <app-bear-logo [size]="38" />
     </span>
-    <div>
-      <p class="text-lg font-extrabold leading-tight">Smart Doll</p>
+    <div class="min-w-0">
+      <p class="truncate text-lg font-extrabold leading-tight" [attr.title]="brandName()">{{ brandName() }}</p>
       <p class="text-[11px] text-white/80">Learn • Grow • Smile</p>
     </div>
     <button type="button" class="ml-auto flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10 md:hidden"

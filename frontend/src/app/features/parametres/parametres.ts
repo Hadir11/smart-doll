@@ -6,6 +6,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { errorMessage } from '../../core/utils/api-error';
 import { shrinkToSquareJpeg } from '../../core/utils/image';
 import { Avatar } from '../../shared/ui/avatar/avatar';
+import { DollFace } from '../../shared/ui/doll-face/doll-face';
 import { FieldError } from '../../shared/ui/field-error/field-error';
 import { Icon } from '../../shared/ui/icon/icon';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
@@ -24,13 +25,13 @@ export function newPasswordsMatch(group: AbstractControl): ValidationErrors | nu
 }
 
 /**
- * Paramètres du compte du parent : photo, nom, téléphone, e-mail et mot de passe.
- * Trois formulaires indépendants (un échec dans l'un ne touche pas les autres).
+ * Paramètres du compte du parent : photo, nom, téléphone, nom de la poupée, e-mail et mot de passe.
+ * Quatre formulaires indépendants (un échec dans l'un ne touche pas les autres).
  * Changer l'e-mail ou le mot de passe demande le mot de passe actuel.
  */
 @Component({
   selector: 'app-parametres',
-  imports: [Avatar, FieldError, Icon, ReactiveFormsModule, Skeleton],
+  imports: [Avatar, DollFace, FieldError, Icon, ReactiveFormsModule, Skeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto max-w-3xl space-y-6">
@@ -79,6 +80,32 @@ export function newPasswordsMatch(group: AbstractControl): ValidationErrors | nu
             @if (profileError()) { <p class="alert-error" role="alert">{{ profileError() }}</p> }
             <div class="flex justify-end">
               <button type="submit" [disabled]="profileSaving()" class="btn btn-fill">{{ profileSaving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Nom de la poupée (facultatif : vide = « Smart Doll ») -->
+        <section class="card" aria-labelledby="doll-title">
+          <div class="mb-4 flex items-center gap-3">
+            <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-soft"><app-doll-face mood="awake" [size]="30" /></span>
+            <div>
+              <h2 id="doll-title" class="card-title">Ma poupée</h2>
+              <p class="page-intro">Son nom s’affiche dans l’application. Sans nom, elle s’appelle « Smart Doll ».</p>
+            </div>
+          </div>
+          <form [formGroup]="dollForm" (ngSubmit)="saveDollName()" class="space-y-4">
+            <div>
+              <label class="field-label" for="d-name">Nom de la poupée</label>
+              <input id="d-name" formControlName="name" maxlength="30" autocomplete="off" class="field-input" placeholder="Smart Doll" />
+              <app-field-error [control]="dollForm.controls.name" [show]="dollSubmitted()"
+                [messages]="{ maxlength: 'Le nom ne peut pas dépasser 30 caractères.' }" />
+            </div>
+            @if (dollError()) { <p class="alert-error" role="alert">{{ dollError() }}</p> }
+            <div class="flex flex-wrap justify-end gap-2">
+              @if (api.dollName()) {
+                <button type="button" (click)="removeDollName()" [disabled]="dollSaving()" class="btn btn-line">Retirer le nom</button>
+              }
+              <button type="submit" [disabled]="dollSaving()" class="btn btn-fill">{{ dollSaving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
             </div>
           </form>
         </section>
@@ -182,6 +209,14 @@ export class Parametres {
   protected readonly profileSaving = signal(false);
   protected readonly profileError = signal('');
 
+  // --- Poupée ---
+  protected readonly dollForm = this.fb.nonNullable.group({
+    name: ['', Validators.maxLength(30)],
+  });
+  protected readonly dollSubmitted = signal(false);
+  protected readonly dollSaving = signal(false);
+  protected readonly dollError = signal('');
+
   // --- E-mail ---
   protected readonly emailForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -211,6 +246,7 @@ export class Parametres {
       const p = this.api.profile();
       if (!p) return;
       this.profileForm.reset({ name: p.name ?? '', phone: p.phone ?? '' });
+      this.dollForm.reset({ name: p.doll_name ?? '' });
       this.emailForm.controls.email.setValue(p.email);
     });
   }
@@ -229,6 +265,32 @@ export class Parametres {
       .subscribe({
         next: () => { this.profileSubmitted.set(false); this.toast.show('Profil enregistré.'); },
         error: err => this.profileError.set(errorMessage(err)),
+      });
+  }
+
+  /** Un nom vide revient à « Smart Doll ». */
+  protected saveDollName(): void {
+    this.dollSubmitted.set(true);
+    if (this.dollForm.invalid) {
+      this.dollForm.markAllAsTouched();
+      return;
+    }
+    const name = this.dollForm.getRawValue().name.trim();
+    this.sendDollName(name || null, name ? `Votre poupée s’appelle ${name} !` : 'Nom retiré : la poupée s’appelle « Smart Doll ».');
+  }
+
+  protected removeDollName(): void {
+    this.sendDollName(null, 'Nom retiré : la poupée s’appelle « Smart Doll ».');
+  }
+
+  private sendDollName(name: string | null, successText: string): void {
+    this.dollSaving.set(true);
+    this.dollError.set('');
+    this.api.setDollName(name)
+      .pipe(finalize(() => this.dollSaving.set(false)))
+      .subscribe({
+        next: () => { this.dollSubmitted.set(false); this.toast.show(successText); },
+        error: err => this.dollError.set(errorMessage(err)),
       });
   }
 

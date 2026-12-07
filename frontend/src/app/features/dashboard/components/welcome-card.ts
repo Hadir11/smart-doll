@@ -45,12 +45,14 @@ import { DollMood, DollFace } from '../../../shared/ui/doll-face/doll-face';
         </span>
         <div class="min-w-0">
           <p class="text-xs font-extrabold uppercase tracking-wide text-primary">Ma poupée</p>
-          <h2 class="text-2xl font-extrabold text-navy">{{ title() }}</h2>
+          <h2 class="break-words text-2xl font-extrabold text-navy">{{ title() }}</h2>
           <p class="mt-1 text-sm text-ink" aria-live="polite">{{ message() }}</p>
 
           <!-- État et dernier signal -->
           <div class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:justify-start">
-            @if (status(); as s) {
+            @if (!hasChildren()) {
+              <button type="button" (click)="addChild.emit()" class="btn btn-fill">Ajouter un enfant</button>
+            } @else if (status(); as s) {
               <span [appStatusHighlight]="state()">
                 <span class="h-2 w-2 rounded-full bg-current" [class.pulse-dot]="state() === 'online'" aria-hidden="true"></span>
                 {{ label() }}
@@ -60,7 +62,7 @@ import { DollMood, DollFace } from '../../../shared/ui/doll-face/doll-face';
               <span class="text-xs text-muted" role="status">Chargement…</span>
             }
           </div>
-          @if (error()) {
+          @if (hasChildren() && error()) {
             <p class="mt-1 text-xs font-semibold text-danger-ink" role="alert">
               {{ error() }}
               <button type="button" (click)="retry.emit()" class="ml-1 min-h-11 font-bold underline">Réessayer</button>
@@ -73,6 +75,12 @@ import { DollMood, DollFace } from '../../../shared/ui/doll-face/doll-face';
 })
 export class WelcomeCard {
   readonly status = input<DollStatus | null>(null);
+  /** Nom choisi par le parent ; sans nom, les textes disent « La poupée » comme avant. */
+  readonly dollName = input<string | null>(null);
+  /** Faux pour un nouveau compte sans enfant : le serveur ne peut pas encore donner l'état de la poupée. */
+  readonly hasChildren = input(true);
+  /** Clic sur « Ajouter un enfant » (la page décide de la navigation). */
+  readonly addChild = output<void>();
   /** Erreur de lecture de l'état (avec bouton « Réessayer »). */
   readonly error = input('');
   readonly retry = output<void>();
@@ -83,10 +91,12 @@ export class WelcomeCard {
     return s.busy || s.session ? 'busy' : 'online';
   });
   /** Anneau autour de la poupée : vert en ligne, ambre occupée, rouge hors ligne. */
-  protected readonly ring = computed(() => ({ offline: 'ring-danger/40', busy: 'ring-amber/60', online: 'ring-success/60' })[this.state()]);
+  protected readonly ring = computed(() =>
+    !this.hasChildren() ? 'ring-primary/30' : ({ offline: 'ring-danger/40', busy: 'ring-amber/60', online: 'ring-success/60' })[this.state()]);
   protected readonly label = computed(() => ({ offline: 'Hors ligne', busy: 'Occupée', online: 'En ligne' })[this.state()]);
 
   protected readonly mood = computed<DollMood>(() => {
+    if (!this.hasChildren()) return 'wink';
     const s = this.status();
     if (!s || !s.online) return 'sleep';
     if (s.session) return 'talk';
@@ -95,17 +105,21 @@ export class WelcomeCard {
 
   protected readonly title = computed(() => {
     const s = this.status();
+    const who = this.dollName() ?? 'La poupée';
+    if (!this.hasChildren()) return this.dollName() ? `Bonjour, je suis ${this.dollName()} !` : 'Bonjour !';
     if (!s) return 'Bonjour !';
-    if (!s.online) return 'La poupée dort';
+    if (!s.online) return `${who} dort`;
     if (s.session) return 'Une leçon est en cours';
-    return s.busy ? 'La poupée est occupée' : 'La poupée est prête';
+    return s.busy ? `${who} est occupée` : `${who} est prête`;
   });
 
   protected readonly message = computed(() => {
     const s = this.status();
-    if (!s) return 'Je vérifie si la poupée est réveillée…';
+    const who = this.dollName() ?? 'la poupée';
+    if (!this.hasChildren()) return `Ajoutez un enfant, puis créez des leçons à lancer avec ${who}.`;
+    if (!s) return `Je vérifie si ${who} est réveillée…`;
     if (!s.online) return 'Elle est hors ligne pour le moment. Allumez-la pour lancer une leçon.';
-    if (s.session) return `${s.session.child_name} apprend « ${s.session.topic_title} » avec la poupée.`;
+    if (s.session) return `${s.session.child_name} apprend « ${s.session.topic_title} » avec ${who}.`;
     if (s.busy) return 'Elle termine ce qu’elle faisait, encore quelques secondes.';
     return 'Choisissez un enfant et une leçon, puis appuyez sur Démarrer.';
   });

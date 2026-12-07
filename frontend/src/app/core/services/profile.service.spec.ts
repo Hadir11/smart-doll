@@ -7,7 +7,7 @@ import { AuthService } from './auth.service';
 import { ProfileService } from './profile.service';
 
 const url = `${environment.apiUrl}/me`;
-const me: Parent = { id: 1, email: 'salma@smartdoll.com', name: null, phone: null, avatar: null, created_at: '2026-11-27T20:44:42+00:00' };
+const me: Parent = { id: 1, email: 'salma@smartdoll.com', name: null, phone: null, avatar: null, created_at: '2026-11-27T20:44:42+00:00', doll_name: null, doll_name_asked: true };
 
 describe('ProfileService', () => {
   let ctrl: HttpTestingController;
@@ -79,6 +79,23 @@ describe('ProfileService', () => {
     const p = ctrl.expectOne(`${url}/password`);
     expect(p.request.body).toEqual({ current_password: 'old', new_password: 'brandnew' });
     p.flush({ changed: true });
+  });
+
+  it('setDollName : PUT /me/doll-name ; dollName vaut null sans nom (affichage « Smart Doll »)', () => {
+    api.profile.set(me);
+    expect(api.dollName()).toBeNull();
+    api.setDollName('Luna').subscribe();
+    const set = ctrl.expectOne(`${url}/doll-name`);
+    expect(set.request.method).toBe('PUT');
+    expect(set.request.body).toEqual({ name: 'Luna' });
+    set.flush({ ...me, doll_name: 'Luna', doll_name_asked: true });
+    expect(api.dollName()).toBe('Luna');
+
+    api.setDollName(null).subscribe();
+    const clear = ctrl.expectOne(`${url}/doll-name`);
+    expect(clear.request.body).toEqual({ name: null });
+    clear.flush({ ...me, doll_name: null, doll_name_asked: true });
+    expect(api.dollName()).toBeNull();
   });
 
   it('setAvatar : image ou null pour la retirer ; clear oublie le profil', () => {

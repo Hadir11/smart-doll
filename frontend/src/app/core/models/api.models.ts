@@ -22,6 +22,10 @@ export interface Parent {
   phone: string | null;
   avatar: string | null;
   created_at: string | null;
+  /** Nom donné à la poupée ; null = pas de nom (l'application affiche « Smart Doll »). */
+  doll_name: string | null;
+  /** Vrai une fois que le parent a vu la fenêtre « Nommer la poupée » (nom choisi ou ignoré). */
+  doll_name_asked: boolean;
 }
 
 export interface Topic {

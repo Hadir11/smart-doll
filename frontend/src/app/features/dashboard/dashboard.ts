@@ -6,6 +6,7 @@ import { catchError, finalize, forkJoin, map, of, switchMap } from 'rxjs';
 import { Child, Progress, SessionSummary, Topic } from '../../core/models/api.models';
 import { DollService } from '../../core/services/doll.service';
 import { LiveLessonService } from '../../core/services/live-lesson.service';
+import { ProfileService } from '../../core/services/profile.service';
 import { SelectedChildService } from '../../core/services/selected-child.service';
 import { SessionsService } from '../../core/services/sessions.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -56,6 +57,8 @@ export class Dashboard implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly selected = inject(SelectedChildService);
   protected readonly live = inject(LiveLessonService);
+  /** Nom choisi pour la poupée (null = pas de nom). Le profil est chargé par le layout. */
+  protected readonly dollName = inject(ProfileService).dollName;
 
   // Bloc « leçons »
   protected readonly topics = signal<Topic[]>([]);

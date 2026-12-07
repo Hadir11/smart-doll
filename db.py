@@ -91,7 +91,9 @@ def get_parent_by_email(email):
 
 
 def create_parent(email, password_hash):
-    return insert("parents", email=email.strip().lower(), password_hash=password_hash, created_at=_now())
+    # doll_name_asked=False: the web app offers a new parent to name the doll (once, can be skipped)
+    return insert("parents", email=email.strip().lower(), password_hash=password_hash, created_at=_now(),
+                  doll_name=None, doll_name_asked=False)
 
 
 def get_parent(parent_id):
@@ -99,7 +101,7 @@ def get_parent(parent_id):
 
 
 def update_parent(parent_id, **fields):
-    """Update profile fields (name, phone, avatar, email, password_hash) of one parent."""
+    """Update profile fields (name, phone, avatar, email, password_hash, doll_name, doll_name_asked) of one parent."""
     return update("parents", parent_id, **fields)
 
 

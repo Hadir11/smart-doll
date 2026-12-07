@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, input, output } from '@angular/core';
+import { Component, HostListener, computed, inject, input, output } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { ProfileService } from '../../../core/services/profile.service';
@@ -25,6 +25,9 @@ export class Sidebar {
   private readonly auth = inject(AuthService);
   private readonly selected = inject(SelectedChildService);
   private readonly profile = inject(ProfileService);
+
+  /** Nom choisi pour la poupée, sinon « Smart Doll » (comportement d'origine). */
+  protected readonly brandName = computed(() => this.profile.dollName() ?? ProfileService.DEFAULT_DOLL_NAME);
   private readonly router = inject(Router);
 
   readonly open = input(false);        // tiroir ouvert (mobile uniquement)
