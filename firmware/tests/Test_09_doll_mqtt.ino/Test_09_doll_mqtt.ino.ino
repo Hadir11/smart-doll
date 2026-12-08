@@ -337,14 +337,46 @@ void onMessage(char* topic, byte* payload, unsigned int len) {
 }
 
 // ---------- Wi-Fi et MQTT ----------
+void scannerWifi() {
+  int n = WiFi.scanNetworks();
+  Serial.printf("%d reseaux vus par l'ESP32 :\n", n);
+  for (int i = 0; i < n; i++) {
+    Serial.printf("  \"%s\"  signal %d dBm  canal %d\n",
+                  WiFi.SSID(i).c_str(), WiFi.RSSI(i), WiFi.channel(i));
+  }
+}
+
+const char* texteStatutWifi(int s) {
+  switch (s) {
+    case 1: return "reseau introuvable (nom errone, 5 GHz ou partage coupe)";
+    case 4: return "connexion refusee (mot de passe ou securite)";
+    case 5: return "connexion perdue";
+    case 6: return "deconnecte";
+    default: return "autre";
+  }
+}
+
 void connecterWifi() {
   if (WiFi.status() == WL_CONNECTED) return;
-  Serial.print("Wi-Fi");
   WiFi.mode(WIFI_STA);
-  WiFi.setSleep(false);                      // moins de saccades
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
-  while (WiFi.status() != WL_CONNECTED) { delay(300); Serial.print("."); }
-  Serial.print(" OK, IP : ");
+  WiFi.setSleep(false);
+  while (WiFi.status() != WL_CONNECTED) {
+    Serial.printf("Wi-Fi : connexion a \"%s\" ", WIFI_SSID);
+    WiFi.disconnect(true);
+    delay(200);
+    WiFi.begin(WIFI_SSID, WIFI_PASS);
+    unsigned long debut = millis();
+    while (WiFi.status() != WL_CONNECTED && millis() - debut < 15000) {
+      delay(500);
+      Serial.print(".");
+    }
+    Serial.println();
+    if (WiFi.status() != WL_CONNECTED) {
+      Serial.printf("Echec : %s (code %d)\n", texteStatutWifi(WiFi.status()), (int)WiFi.status());
+      scannerWifi();
+    }
+  }
+  Serial.print("Wi-Fi OK, IP : ");
   Serial.println(WiFi.localIP());
 }
 
