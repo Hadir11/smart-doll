@@ -19,4 +19,7 @@ export class ChildrenService {
   update(id: number, body: ChildInput): Observable<Child> {
     return this.http.put<Child>(`${this.url}/${id}`, body);
   }
+  remove(id: number): Observable<void> {
+  return this.http.delete<void>(`${this.url}/${id}`);
+}
 }

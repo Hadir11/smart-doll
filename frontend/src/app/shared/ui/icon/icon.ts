@@ -4,7 +4,7 @@ export type IconName =
   | 'home' | 'child' | 'chart' | 'book' | 'clock' | 'logout'
   | 'menu' | 'close' | 'play' | 'stop' | 'check' | 'x' | 'plus' | 'edit'
   | 'alert' | 'trophy'
-  | 'star' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'camera' | 'search' | 'settings' | 'lock' | 'mail' | 'phone';
+  | 'star' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'camera' | 'search' | 'settings' | 'lock' | 'mail' | 'phone' | 'trash';
 
 // Chaque icône = une ou plusieurs lignes SVG ("path") dans une grille 24x24.
 // Toutes sont dessinées avec le même trait (stroke), d'où un rendu homogène.
@@ -23,6 +23,13 @@ const PATHS: Record<IconName, string[]> = {
   x: ['M6 6l12 12', 'M18 6L6 18'],
   plus: ['M12 5v14', 'M5 12h14'],
   edit: ['M4 20h4L19 9l-4-4L4 16v4z', 'M13.5 6.5l4 4'],
+  trash: [
+  'M3 6h18',
+  'M8 6V4h8v2',
+  'M19 6l-1 14H6L5 6',
+  'M10 11v5',
+  'M14 11v5'
+],
   alert: ['M12 3l10 18H2L12 3z', 'M12 10v5', 'M12 18v.5'],
   trophy: ['M8 4h8v6a4 4 0 01-8 0V4z', 'M8 6H4v1a4 4 0 004 4', 'M16 6h4v1a4 4 0 01-4 4', 'M12 14v4', 'M8 21h8'],
   star: ['M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z'],

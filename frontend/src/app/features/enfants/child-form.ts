@@ -62,8 +62,14 @@ export class ChildForm implements OnInit {
   protected readonly submitted = signal(false);
 
   protected readonly form = this.fb.group({
-    name: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(40), notBlank]),
-    age: this.fb.control<number | null>(null, [Validators.min(1), Validators.max(18), Validators.pattern(/^\d+$/)]),
+    name: this.fb.nonNullable.control('', [
+      Validators.required, 
+      Validators.maxLength(40), 
+      notBlank]),
+    age: this.fb.control<number | null>(null, [
+      Validators.min(1), 
+      Validators.max(18), 
+      Validators.pattern(/^\d+$/)]), //ensures only integers are accepted
   });
 
   ngOnInit(): void {

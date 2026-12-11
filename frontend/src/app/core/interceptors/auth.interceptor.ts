@@ -18,7 +18,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = auth.token();
 
   const request = isApi && !isAuthRoute && token
-    ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+    ? req.clone(
+      { setHeaders: 
+        { Authorization: `Bearer ${token}` } })
     : req;
 
   return next(request).pipe(

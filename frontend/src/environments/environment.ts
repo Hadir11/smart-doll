@@ -1,5 +1,5 @@
-// Seule source de configuration du frontend : aucune autre URL en dur dans le code.
+// Configuration du frontend
 export const environment = {
   apiUrl: 'http://localhost:8000',
-  dollId: 'doll1', // la démo n'utilise qu'une poupée
+  dollId: 'doll1', 
 };

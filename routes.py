@@ -91,6 +91,15 @@ def update_child(child_id: int, body: ChildIn, pid: int = Depends(current_parent
         raise HTTPException(404, "Child not found")
     return row
 
+@router.delete("/children/{child_id}")
+def delete_child(child_id: int, pid: int = Depends(current_parent)):
+    deleted = db.delete_child(child_id, pid)
+
+    if not deleted:
+        raise HTTPException(404, "Child not found")
+
+    return {"deleted": True}
+
 class TopicIn(BaseModel):
     title: str
     subject: Optional[str] = None

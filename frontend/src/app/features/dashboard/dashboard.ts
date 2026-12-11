@@ -39,7 +39,7 @@ interface ChildResult extends ChildData { sessionsError: string; progressError: 
  * un bloc qui échoue ne casse pas les autres.
  */
 @Component({
-  selector: 'app-dashboard',
+  selector: 'app-dashboard', 
   imports: [
     ChildrenOverview, ConfirmDialog, ConversationPanel, EmptyState, LessonBanner, LessonLauncher, LessonResult, LessonSearch,
     RecentSessions, Skeleton, StatCard, WeeklyChart, WelcomeCard,

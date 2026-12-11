@@ -124,6 +124,43 @@ def update_child(child_id, parent_id, name, age, doll_id):
         return None
     return update("children", child_id, name=name, age=age, doll_id=doll_id)
 
+def delete_child(child_id, parent_id):
+    """Delete a child and all data associated with that child."""
+    child = own_child(child_id, parent_id)
+    if not child:
+        return False
+
+    topics = find("topics", child_id=child_id)
+    sessions = find("sessions", child_id=child_id)
+
+    # Delete messages and attempts associated with each session
+    for session in sessions:
+        for message in find("messages", session_id=session["id"]):
+            delete("messages", message["id"])
+
+        for attempt in find("attempts", session_id=session["id"]):
+            delete("attempts", attempt["id"])
+
+    # Delete attempts and progress associated with each lesson
+    for topic in topics:
+        for attempt in find("attempts", topic_id=topic["id"]):
+            delete("attempts", attempt["id"])
+
+        for progress in find("progress", topic_id=topic["id"]):
+            delete("progress", progress["id"])
+
+        delete("topics", topic["id"])
+
+    # Delete any remaining progress records for this child
+    for progress in find("progress", child_id=child_id):
+        delete("progress", progress["id"])
+
+    # Delete sessions
+    for session in sessions:
+        delete("sessions", session["id"])
+
+    # Finally, delete the child
+    return delete("children", child_id)
 
 def own_child(child_id, parent_id):
     child = get("children", child_id)

@@ -31,6 +31,30 @@
       "doll_name": "mydolla",
       "doll_name_asked": true,
       "id": 5
+    },
+    {
+      "email": "new@gmail.com",
+      "password_hash": "$2b$12$4nlvbYy3tqk4wmTStuw6n.fRnXCIkGvHuXeWs2utt6DjMOkm3FsAm",
+      "created_at": "2026-12-08T20:58:27.534813+00:00",
+      "doll_name": null,
+      "doll_name_asked": true,
+      "id": 6
+    },
+    {
+      "email": "new3@gmail.com",
+      "password_hash": "$2b$12$SawLJsAsLsP4gX52ysbmF.87gdhjxnFw6X97Ck5bw2eoKliCAkOUO",
+      "created_at": "2026-12-09T14:49:05.694971+00:00",
+      "doll_name": "luna",
+      "doll_name_asked": true,
+      "id": 7
+    },
+    {
+      "email": "salma4@smartdoll.com",
+      "password_hash": "$2b$12$zKmjzRTRsxlh4q164aLAO.1qU7G/qLINWX1NvjUCzbanXaKE8sbCO",
+      "created_at": "2026-12-11T08:05:58.610131+00:00",
+      "doll_name": null,
+      "doll_name_asked": true,
+      "id": 8
     }
   ],
   "children": [
@@ -78,8 +102,8 @@
     },
     {
       "parent_id": 1,
-      "name": "bhhj l",
-      "age": null,
+      "name": "lina",
+      "age": 5,
       "doll_id": "doll1",
       "id": 7
     }
@@ -100,7 +124,7 @@
       "title": "multiplication",
       "subject": "math",
       "content": "string",
-      "active": true,
+      "active": false,
       "child_id": 1
     },
     {
@@ -136,7 +160,7 @@
       "title": "multiplication",
       "subject": "math",
       "content": "string",
-      "active": true,
+      "active": false,
       "child_id": 2
     },
     {
@@ -283,6 +307,27 @@
       "topic_id": 7,
       "started_at": "2026-11-29T19:36:51.453756+00:00",
       "ended_at": "2026-11-29T19:37:59.6391+00:00"
+    },
+    {
+      "child_id": 1,
+      "topic_id": 1,
+      "started_at": "2026-12-09T12:11:32.051861+00:00",
+      "ended_at": "2026-12-09T12:12:33.482381+00:00",
+      "id": 15
+    },
+    {
+      "child_id": 1,
+      "topic_id": 1,
+      "started_at": "2026-12-09T14:38:34.205207+00:00",
+      "ended_at": "2026-12-09T14:39:45.982040+00:00",
+      "id": 16
+    },
+    {
+      "child_id": 1,
+      "topic_id": 1,
+      "started_at": "2026-12-09T14:47:56.031360+00:00",
+      "ended_at": "2026-12-09T14:48:08.506025+00:00",
+      "id": 17
     }
   ],
   "messages": [
@@ -768,6 +813,83 @@
       "role": "doll",
       "text": "D'accord, on arrête ici. À bientôt !",
       "created_at": "2026-11-29T19:37:59.297862+00:00"
+    },
+    {
+      "session_id": 15,
+      "role": "doll",
+      "text": "Baya, combien font trois plus deux ?",
+      "created_at": "2026-12-09T12:11:34.438495+00:00",
+      "id": 70
+    },
+    {
+      "session_id": 15,
+      "role": "child",
+      "text": "La réponse est 5.",
+      "created_at": "2026-12-09T12:12:12.476667+00:00",
+      "id": 71
+    },
+    {
+      "session_id": 15,
+      "role": "doll",
+      "text": "Bravo Baya, c'est exactement ça ! Quel est le résultat de quatre plus trois ?",
+      "created_at": "2026-12-09T12:12:12.492023+00:00",
+      "id": 72
+    },
+    {
+      "session_id": 16,
+      "role": "doll",
+      "text": "Bonjour Baya, combien font trois plus deux ?",
+      "created_at": "2026-12-09T14:38:36.390173+00:00",
+      "id": 73
+    },
+    {
+      "session_id": 16,
+      "role": "child",
+      "text": "La réponse est 5.",
+      "created_at": "2026-12-09T14:39:01.587388+00:00",
+      "id": 74
+    },
+    {
+      "session_id": 16,
+      "role": "doll",
+      "text": "Bravo Baya, bien joué ! Combien font quatre plus trois ?",
+      "created_at": "2026-12-09T14:39:01.603403+00:00",
+      "id": 75
+    },
+    {
+      "session_id": 16,
+      "role": "child",
+      "text": "La réponse est 7",
+      "created_at": "2026-12-09T14:39:24.281103+00:00",
+      "id": 76
+    },
+    {
+      "session_id": 16,
+      "role": "doll",
+      "text": "Bravo Baya, c’est correct ! Combien font six plus cinq ?",
+      "created_at": "2026-12-09T14:39:24.296626+00:00",
+      "id": 77
+    },
+    {
+      "session_id": 16,
+      "role": "child",
+      "text": "Au revoir.",
+      "created_at": "2026-12-09T14:39:45.950201+00:00",
+      "id": 78
+    },
+    {
+      "session_id": 16,
+      "role": "doll",
+      "text": "D'accord, on arrête ici. À bientôt !",
+      "created_at": "2026-12-09T14:39:45.961512+00:00",
+      "id": 79
+    },
+    {
+      "session_id": 17,
+      "role": "doll",
+      "text": "Baya, quel est le résultat de trois plus deux ?",
+      "created_at": "2026-12-09T14:47:57.828753+00:00",
+      "id": 80
     }
   ],
   "attempts": [
@@ -970,6 +1092,36 @@
       "is_correct": false,
       "difficulty": 1,
       "created_at": "2026-11-29T19:37:39.325064+00:00"
+    },
+    {
+      "session_id": 15,
+      "topic_id": 1,
+      "question": "Baya, combien font trois plus deux ?",
+      "child_answer": "La réponse est 5.",
+      "is_correct": true,
+      "difficulty": 1,
+      "created_at": "2026-12-09T12:12:12.504292+00:00",
+      "id": 21
+    },
+    {
+      "session_id": 16,
+      "topic_id": 1,
+      "question": "Bonjour Baya, combien font trois plus deux ?",
+      "child_answer": "La réponse est 5.",
+      "is_correct": true,
+      "difficulty": 1,
+      "created_at": "2026-12-09T14:39:01.618456+00:00",
+      "id": 22
+    },
+    {
+      "session_id": 16,
+      "topic_id": 1,
+      "question": "Combien font quatre plus trois ?",
+      "child_answer": "La réponse est 7",
+      "is_correct": true,
+      "difficulty": 1,
+      "created_at": "2026-12-09T14:39:24.307997+00:00",
+      "id": 23
     }
   ],
   "events": [
@@ -1133,6 +1285,48 @@
       "type": "status",
       "detail": "online",
       "created_at": "2026-11-29T19:36:48.004812+00:00"
+    },
+    {
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-12-09T12:10:27.638387+00:00",
+      "id": 24
+    },
+    {
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-12-09T12:11:14.125902+00:00",
+      "id": 25
+    },
+    {
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-12-09T14:02:02.057942+00:00",
+      "id": 26
+    },
+    {
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-12-09T14:30:14.741347+00:00",
+      "id": 27
+    },
+    {
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-12-09T14:38:31.664719+00:00",
+      "id": 28
+    },
+    {
+      "doll_id": "doll1",
+      "type": "status",
+      "detail": "online",
+      "created_at": "2026-12-11T07:56:57.214943+00:00",
+      "id": 29
     }
   ],
   "progress": [
@@ -1140,7 +1334,7 @@
       "child_id": 1,
       "topic_id": 1,
       "level": 1,
-      "updated_at": "2026-11-29T19:36:18.628448+00:00",
+      "updated_at": "2026-12-09T14:48:08.495774+00:00",
       "id": 1
     },
     {
